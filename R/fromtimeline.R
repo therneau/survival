@@ -193,12 +193,25 @@ fromtimeline <- function(formula, data, subset, id, repeated= FALSE,
         stop("data does not appear to be timeline data")
     new <- surv2counting(mf, repeated=repeated, lvcf=lvcf)
 
-    # Remove (id) and rename (istate) to istate
-    ii <- match("(istate)", names(new)) # added by surv2counting
-    if (!is.na(ii)) { # not added in some cases
+    # If the id is part of the data, the usual case where someone uses ~.
+    #  on the right hand side, then drop "(id)" as redundant, else rename it
+    if (is.name(Call$id)) {
+        idname <- as.character(Call$id)
+        if (idname %in% names(new)) new['(id)'] <- NULL # drop redundant
+        else {
+            ii <- match("(id)", names(new))
+            names(new)[ii] <- idname
+        }
+    } else {
+        # they used something odd for the id, punt
+        new['(id)'] <- NULL
+    }
+
+    # rename (istate) to istate
+    ii <- match("(istate)", names(new))
+    if (!is.na(ii)) { # istate not added in some cases
         if (!any(names(mf)== "istate")) names(new)[ii] <- "istate"
     }
-    new["(id)"] <- NULL
 
     #
     # Give new names to response, so that the data set is more useable
