@@ -14,6 +14,8 @@
     error that is now fixed in base R. Update the file to drop that
     check.
     \item Fix error in survfitAJ, github issue 348
+    \item Address github issue 352, a labels attribute was not being
+    preserved by coxph(... model=TRUE)
 }}
 \section{Changes in version 3.8-12}{
   \itemize{

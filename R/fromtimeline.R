@@ -3,8 +3,9 @@
 #  frame. 
 # The mf arg is most often the result of a call to coxph or survfit (or a
 #  survfit.coxphms or residuals.coxphms call that had to recreate the data), and
-#  that fcn is using this function to transform to CP style. As such, there will 
-#  normally be a column named "(id)", and perhaps "(istate)" and/or "(cluster)".
+#  that fcn is using this function to transform to CP style. 
+# As such, there will normally be a column named "(id)", and perhaps "(istate)"
+#   and/or "(cluster)".
 # The task is fairly simple:
 #   1. An id with 10 rows will have 9 rows in the new data set, 2-10 
 #     contribute the (time2, outcome) part of the survival response, and
@@ -33,7 +34,7 @@ surv2counting <- function(mf, repeated=FALSE, lvcf=TRUE) {
 
     # relax this some later day (or not?)
     if (any(is.na(id)) || any(is.na(y[,1])))
-        stop("id and time cannot be missing")
+        stop("id and/or time cannot be missing")
     
     # The data isn't necessarity sorted, don't reorder it
     isort <- order(id, y[,1])
@@ -163,7 +164,8 @@ surv2counting <- function(mf, repeated=FALSE, lvcf=TRUE) {
 
     #put the data back into the original order
     jj <- order(isort[!last])  # this line is not obvious, but it works!
-    mf2[jj,]
+    # make sure to keep any extra attributes of the variables
+    copyMostAttribNoTs(mf, mf2[jj,])
 }
    
 
