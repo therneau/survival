@@ -57,14 +57,25 @@ The following components must be included in a legitimate
     of each state at each time, one column per state.
   }
   \item{\code{std.err}}{
-    for a survival curve this contains standard error of the cumulative
-    hazard or -log(survival), for a multi-state curve it contains the
-    standard error of prev.  This difference is a reflection of
-    the fact that each is the natural calculation for that case.
+    the standard error of either the \code{surv} or \code{pstate}
+    component, for single state or multi-state curves, respectively.
+    For the survival this may be the standard error of log(S), see
+    the \code{logse} component.
   }
   \item{\code{cumhaz}}{optional.  Contains the cumulative
     hazard for each possible transition.
   }
+  \item{\code{std.chaz}}{the standard error of the cumulative hazard}
+  \item{\code{type}}{the type of survival data, e.g. "right" for right
+    censored}
+  \item{\code{logse}}{if TRUE, the \code{std.err} component contains the
+    estimated sd of log(survival), otherwise the estimates sd of either
+    the survival or probability in state.  For simple survival without a
+    robust variance the std of log(survival) is the natural computation;
+    when a robust variance is used std(survival) is more natural.  A
+    robust variance is always the case for multistate models.}
+
+    
   \item{\code{counts}}{optional. If weights were used, the \code{n.risk} etc
     elements contain weighted sums; the \code{counts} matrix will
     contain unweighted values.  Weighted values are normally more useful
