@@ -252,7 +252,7 @@ and $z^l = -\infty$ for a left censored one.
 \frac{\partial^2 g_2}{\partial (\log\sigma)^2} &=  \left[
                 \frac{(z^u)^2 f'(z^u) - (z^l)^2f'(z_l) }
                 {F(z^u) - F(z^l)} \right]
-  - \partial g_1 /\partial \log\sigma(1+\partial g_1 / \partial \log\sigma)  \\
+  - \partial g_2 /\partial \log\sigma(1+\partial g_2 / \partial \log\sigma)  \\
 \frac{\partial^2 g_1}{\partial \eta \partial \log\sigma} &=
 	       \frac{zf''(z)}{\sigma f(z)}
        -\partial g_1/\partial \eta (1 + \partial g_1/\partial \log\sigma) \\
@@ -303,12 +303,12 @@ ddg <- (tdenom/sigma^2) *(((status==0) * (0- dtemp)) +  #ddg/eta^2
                           ((status==3) * (dmat2[,3]*dmat2[,4] - dtemp))) 
 
 ds  <- ifelse(status<3, dg * sigma * z,
-	                tdenom*(z2*dmat2[,3] - z*dmat[,3]))
+	                tdenom*(z*dmat[,3] - z2*dmat2[,3]))
 dds <- ifelse(status<3, ddg* (sigma*z)^2,
 	                tdenom*(z2*z2*dmat2[,3]*dmat2[,4] -
                                 z * z*dmat[,3] * dmat[,4]))
 dsg <- ifelse(status<3, ddg* sigma*z,
-	      tdenom *(z2*dmat2[,3]*dmat2[,4] - z*dtemp))
+	      (tdenom/sigma) * (z2*dmat2[,3]*dmat2[,4] - z*dtemp))
 deriv <- cbind(g, dg, ddg=ddg- dg^2, 
 	       ds = ifelse(status==1, ds-1, ds), 
 	       dds=dds - ds*(1+ds), 
