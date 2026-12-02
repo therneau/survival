@@ -54,3 +54,13 @@ rscore <- exp(fit4$linear)
 exp4 <- (rscore *dt$riskmat) %*% dt$hazard
 r4 <- cgd$status - exp4
 aeq(r4, fit4$resid)
+
+# Right-censored fits must restart the cumulative hazard in each stratum.
+for (method in c("efron", "breslow")) {
+    fit <- coxph(Surv(time, status) ~ pspline(age, df=3) + strata(sex),
+                 lung, ties=method)
+    ref <- coxph(Surv(time, status) ~ offset(fit$linear.predictors) + strata(sex),
+                 lung, ties=method)
+    stopifnot(isTRUE(aeq(fit$residuals, ref$residuals)),
+              isTRUE(aeq(sum(predict(fit, type="expected")), fit$nevent)))
+}

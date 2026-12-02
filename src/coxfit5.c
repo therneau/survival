@@ -657,7 +657,8 @@ void coxfit5_c (int  *nusedx, int  *nvar, int  *strata, int  *methodx,
 	    ip--;
 	    }
 
-	if (strata[istrat]==ip) {
+	/* Reset when ip reaches the last row of the previous stratum. */
+	if (istrat > 0 && ip == strata[istrat-1] - 1) {
 	    hazard=0;
 	    istrat--;
 	    }
