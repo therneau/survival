@@ -1139,17 +1139,17 @@ As shown above, they are now readily available and easy to use.
 It is sometimes assumed that the presence of competing risks 
 \emph{requires} the use of a Fine-Gray model (we have seen it in referee
 reports), but this is not correct.  
-The model may often be useful, but is one available option among many.
+The model may occasionally be useful, but is one available option among many.
 Grasping the big picture for a multi-state data set is always a challenge
 and we should make use of as many tools as possible.
 It is not always easy to jump between observed
 deaths, hazard rates, and lifetime risk.
-We are often reminded of the story of the gentleman on his 100th birthday
+We are reminded of the story of the gentleman on his 100th birthday
 who proclaimed that he was looking forward to many more years ahead because
 ``I read the obituaries every day, and you almost never see someone 
 over 100 listed there''.  
 
-%\bibliographystyle{plain}
-%\bibliography{refer}
+\bibliographystyle{plain}
+\bibliography{refer}
 
 \end{document}
