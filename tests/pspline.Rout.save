@@ -81,6 +81,16 @@ Type 'q()' to quit R.
 > aeq(r4, fit4$resid)
 [1] TRUE
 > 
+> # Right-censored fits must restart the cumulative hazard in each stratum.
+> for (method in c("efron", "breslow")) {
++     fit <- coxph(Surv(time, status) ~ pspline(age, df=3) + strata(sex),
++                  lung, ties=method)
++     ref <- coxph(Surv(time, status) ~ offset(fit$linear.predictors) + strata(sex),
++                  lung, ties=method)
++     stopifnot(isTRUE(aeq(fit$residuals, ref$residuals)),
++               isTRUE(aeq(sum(predict(fit, type="expected")), fit$nevent)))
++ }
+>
 > proc.time()
    user  system elapsed 
   0.853   0.088   0.934 
