@@ -554,13 +554,15 @@ coxph <- function(formula, data, weights, subset, na.action,
 
    
     # init is checked after the final X matrix has been made
-    if (missing(init)) init <- NULL
-    else {
+    if (missing(init)) {
+        init <- NULL
+        init.lp <- offset
+    } else {
         if (length(init) != ncol(X)) stop("wrong length for init argument")
-        temp <- X %*% init - sum(colMeans(X) * init) + offset
+        init.lp <- c(X %*% init) - sum(colMeans(X) * init) + offset
         # it's okay to have a few underflows, but if all of them are too
         #   small we get all zeros
-        if (any(exp(temp) > .Machine$double.xmax) || all(exp(temp)==0))
+        if (any(exp(init.lp) > .Machine$double.xmax) || all(exp(init.lp)==0))
         stop("initial values lead to overflow or underflow of the exp function")
     }
     
@@ -639,15 +641,13 @@ coxph <- function(formula, data, weights, subset, na.action,
                 temp <- residuals.coxph(fit2, type='dfbeta', collapse=cluster,
                                           weighted=TRUE)
                 # get score for null model
-                if (is.null(init))
-                        fit2$linear.predictors <- 0*fit$linear.predictors
-                else fit2$linear.predictors <- c(X %*% init)
+                fit2$linear.predictors <- init.lp
                 temp0 <- residuals.coxph(fit2, type='score', collapse=cluster,
                                          weighted=TRUE)
             }
             else {
                 temp <- residuals.coxph(fit2, type='dfbeta', weighted=TRUE)
-                fit2$linear.predictors <- 0*fit$linear.predictors
+                fit2$linear.predictors <- init.lp
                 temp0 <- residuals.coxph(fit2, type='score', weighted=TRUE)
             }
             fit$var <- crossprod(temp)
