@@ -145,8 +145,8 @@ t = list(
 	status <- y[,ncol(y)]
 	width <- ifelse(status==3,(y[,2] - y[,1])/scale, 0)
 	center <- ifelse(status==3, rowMeans(y[, 1:2, drop=FALSE]), y[,1])
-	temp2 <- log(2*pt(width/2, df=parms) - 1)
-	loglik <- ifelse(status==1, dt(0, df=parms, log=TRUE) - log(scale),
+	temp2 <- log(pt(width/2, df=parms) - pt(-width/2, df=parms))
+	loglik <- ifelse(status==1, log(dt(0, df=parms)/scale),
 				ifelse(status==3, temp2, 0))
 	list(center=center, loglik=loglik) 
 	},

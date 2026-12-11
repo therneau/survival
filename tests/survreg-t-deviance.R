@@ -34,3 +34,17 @@ stopifnot(all.equal(unname(residuals(fit, type = "deviance")^2),
                     2 * (saturated - loglik)),
           all.equal(unname(residuals(fit, type = "response")),
                     (lower + upper) / 2 - fit$linear.predictors))
+
+# The deviance is zero when the fitted location is the saturated center.
+scale <- 10^-3.75
+time <- 0.1 * scale * (-3:3)
+fit <- survreg(Surv(time) ~ 1, dist = "t", scale = scale, parms = df)
+stopifnot(all.equal(unname(residuals(fit, type = "deviance")[4]), 0))
+
+lower <- upper <- time
+halfwidth <- 0.00034916010408535432
+lower[4] <- -halfwidth * scale
+upper[4] <- halfwidth * scale
+fit <- survreg(Surv(lower, upper, type = "interval2") ~ 1,
+               dist = "t", scale = scale, parms = df)
+stopifnot(all.equal(unname(residuals(fit, type = "deviance")[4]), 0))
