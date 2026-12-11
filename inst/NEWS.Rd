@@ -6,6 +6,9 @@
     component of a survfit object was not always correct. (Their code
     changes were correct, but survfit.object.Rd file needed further
     updates, and the NEWS update targeted at 3.8.13.)
+    \item Correct Student-t response and deviance residuals from
+    \code{survreg()} for exact and interval-censored observations
+    (github issue 360).
 }}
 \section{Changes in version 3.8.13}{
   \itemize{
