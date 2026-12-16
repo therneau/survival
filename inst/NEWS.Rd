@@ -1,5 +1,16 @@
 \name{NEWS}
 \title{NEWS file for the survival package}
+\section{Changes in version 3.8.14}{
+  \itemize{
+    \item Repair issues reported in pull request 266, the logse
+    component of a survfit object was not always correct. (Their code
+    changes were correct, but survfit.object.Rd file needed further
+    updates, and the NEWS update targeted at 3.8.13.)
+    \item survfit with \code{conf.lower="peto"} and a robust variance
+    (a cluster or id with repeated events, \code{robust=TRUE}, or
+    non-integer case weights) gave a lower confidence limit that was too
+    low: Peto's se of log(S) was paired with the se of S.
+}}
 \section{Changes in version 3.8.13}{
   \itemize{
     \item Remove a duplicate example in the coxph.Rd file
@@ -14,10 +25,9 @@
     error that is now fixed in base R. Update the file to drop that
     check.
     \item Fix error in survfitAJ, github issue 348
-    \item survfit with \code{conf.lower="peto"} and a robust variance
-    (a cluster or id with repeated events, \code{robust=TRUE}, or
-    non-integer case weights) gave a lower confidence limit that was too
-    low: Peto's se of log(S) was paired with the se of S.
+    \item Address github issue 352, a labels attribute was not being
+    preserved by coxph(... model=TRUE)
+    \item submit to CRAN
 }}
 \section{Changes in version 3.8-12}{
   \itemize{
