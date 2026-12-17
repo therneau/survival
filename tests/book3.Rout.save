@@ -1,7 +1,7 @@
 
-R Under development (unstable) (2024-04-17 r86441) -- "Unsuffered Consequences"
-Copyright (C) 2024 The R Foundation for Statistical Computing
-Platform: aarch64-unknown-linux-gnu
+R Under development (unstable) (2026-11-21 r90959) -- "Unsuffered Consequences"
+Copyright (C) 2026 The R Foundation for Statistical Computing
+Platform: x86_64-pc-linux-gnu
 
 R is free software and comes with ABSOLUTELY NO WARRANTY.
 You are welcome to redistribute it under certain conditions.
@@ -233,9 +233,9 @@ $fit
 
 $se.fit
         1         2         3         4         5         6         7         8 
-0.3886094 0.4053852 0.4053852 0.3886094 0.4053852 0.3886094 0.3886094 0.3886094 
+0.3804836 0.4140427 0.4140427 0.3804836 0.4140427 0.3804836 0.3804836 0.3804836 
         9        10 
-0.4053852 0.4053852 
+0.4140427 0.4140427 
 
 > predict(fit, type='expected', se.fit=T)
 $fit
@@ -301,4 +301,4 @@ Call: survfit(formula = fit, newdata = list(x = 2))
 > 
 > proc.time()
    user  system elapsed 
-  0.467   0.020   0.484 
+  0.605   0.078   0.674 
