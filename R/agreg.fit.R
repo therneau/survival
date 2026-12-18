@@ -83,7 +83,7 @@ agreg.fit <- function(x, y, strata, offset, init, control,
                    ifelse(zero.one, 0L, 1L))
     # agfit4 centers variables within strata, so does not return a vector
     #  of means.  Use a fill in consistent with other coxph routines
-    agmeans <- ifelse(zero.one, 0, colMeans(x))
+    agmeans <- ifelse(zero.one, 0, colSums(x * weights) / sum(weights))
 
     vmat <- agfit$imat
     coef <- agfit$coef

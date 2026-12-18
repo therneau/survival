@@ -54,12 +54,15 @@ print.coxph <-
             if (!printed[i]) {
                 j <- apply(cmap, 2, function(x) all(x == cmap[,i])) 
                 printed[j] <- TRUE
-                tlab <- c(paste(cname[j], collapse=", "), "") #label for block
+                # tlab will be the names of names of the dimnames for 
+                #  printCoefmat below, a way to add transitions as a label
+                tlab <- c(paste(cname[j], collapse=", "), "") 
                 if (nchar(tlab[1]) > 20) {     
                     k <- length(extrarows) +1L
+                    # extrarows contains the alias, e.g. A= "1:5, 1:6, 2:7..."
                     extrarows <- c(extrarows, 
-                                paste(LETTERS[k], tlab, sep=': '))
-                    tlab <- c(LETTERS[k], "") # new block label
+                                paste(LETTERS[k], tlab[1], sep=': '))
+                    tlab <- c(LETTERS[k], "") # update tlab to the alias
                 }
                 tmp2 <- tmp[cmap[,i],, drop=FALSE]
                 names(dimnames(tmp2)) <- tlab
@@ -71,7 +74,6 @@ print.coxph <-
                 cat("\n")   
             }
         }
-
         cat(" States: ", paste(paste(seq(along.with=x$states), x$states, 
                                      sep='= '), collapse=", "), '\n')
         if (!is.null(extrarows)) cat(extrarows, sep='\n')

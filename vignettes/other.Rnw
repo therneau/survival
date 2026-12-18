@@ -24,7 +24,7 @@ This means that we cannot use more modern tools such as knitR or markdown,
 refer to other packages such as splines, mstate or ggsurvfit, nor
 use data from some of those packages in our examples.
  
-The following vignettes are found in this other location
+The following vignettes are found in the survivalVignettes package:
 \begin{enumerate}
    \item external: A long discussion and examples focused on the external
      validation of a survival model.
@@ -46,8 +46,8 @@ The following vignettes are found in this other location
    \item timedep: Time dependent covariates and time dependent coefficients.
 \end{enumerate}
 
-Over time, we expect more vignettes to transfer from the survival package,
-and new ones to be written and added.  
+Over time, we expect more vignettes to transfer over from the survival package,
+and any new ones to also be in survivalVignettes. 
 \end{document}
 
 

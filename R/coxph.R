@@ -87,19 +87,20 @@ coxph <- function(formula, data, weights, subset, na.action,
     tform[[1L]] <- quote(stats::model.frame)  # change the function called
     tform$na.action <- na.pass  # defer any missing value work to later
 
+    #checks on statedata
+    if (!missing(statedata)) {
+        if (!inherits(statedata, "data.frame"))
+                stop("statedata must be a data frame")
+        if (is.null(statedata$state)) 
+                stop("statedata data frame must contain a 'state' variable")
+    }
+
     # if the formula is a list, do the first level of processing on it.
     if (is.list(formula)) {
         multiform <- TRUE
         dformula <- formula[[1]]   # the default formula for transitions   
-        if (missing(statedata)) covlist <- parsecovar1(formula[-1])
-        else {
-            if (!inherits(statedata, "data.frame"))
-                stop("statedata must be a data frame")
-            if (is.null(statedata$state)) 
-                stop("statedata data frame must contain a 'state' variable")
-            covlist <- parsecovar1(formula[-1], names(statedata))
-        }
-
+        covlist <- parsecovar1(formula[-1])
+        
         # create the master formula, used for model.frame
         # the term.labels + reformulate + environment trio is used in [.terms;
         #  if it's good enough for base R it's good enough for me
@@ -427,7 +428,35 @@ coxph <- function(formula, data, weights, subset, na.action,
                                 Terms, transitions, states)
         else covlist2 <- parsecovar2(covlist, statedata, dformula= dformula,
                                 Terms, transitions, states)
+ 
         tmap <- covlist2$tmap
+        
+        # check if there are shared hazards of the A:B + A:C form, the
+        #  nasty case
+        stackertype <- 1
+        if (any(duplicated(tmap[1,]))) {
+            mapid <- covlist2$mapid
+            for (i in 1:ncol(tmap)) {
+                bad <- which(tmap[1,] == tmap[1,i]  & mapid[1,]== mapid[1,i])
+                if (length(bad) >1) {
+                    # a suspect set
+                    # we can deal with it if all share the same coefs
+                    for (j in bad) {
+                        stackertype <- 2
+                        if (covlist2$phbaseline[j] !=0 ||
+                            any(tmap[,j] != tmap[,bad[1]])) {
+                            stackertype <- 1
+                            warning("formula has a shared hazard of A:B + A:C ",
+                                    "type, See the 'common starting starting ",
+                                    "state' section in the 'Shared ",
+                                    "coefficients and shared baselines' ",
+                                    "vignette")
+                            break
+                        }
+                    }
+                }
+            }
+        }
 
         if (multiform){
             #  Finish processing missing values, for which we needed tmap
@@ -536,7 +565,7 @@ coxph <- function(formula, data, weights, subset, na.action,
         cmap <- parsecovar3(tmap, colnames(X), attr(X, "assign"), 
                             covlist2$phbaseline)
         xstack <- stacker(cmap, smap, as.integer(istate), X, Y, mf = mf,
-                          states=states)
+                          states=states, type=stackertype)
         Xsave <- X  # the originals will be needed later
         Ysave <- Y
         X <- xstack$X
@@ -751,22 +780,34 @@ coxph <- function(formula, data, weights, subset, na.action,
             tdvar2[match(names(tdvar), rownames(cmap))] <- tdvar
 
             nhaz  <- ncol(smap)  # number of underlying hazards
-            phhaz <- rep(1, nhaz) # the vector of multipliers
+            zgamma  <- rep(0, nhaz) # the vector of gamma coefficients
             from.state <- as.numeric(sub(":.*$", "", colnames(cmap)))
             xtran <- xstack$hazard # transition number, for each xstack$X row
             isgamma <- tdvar2  # inital: which vars could be a gamma
             # 2. Which variables are constant across sub-transitions?
             if (any(tdvar2)) { # might be none
-                for (j in 1:nhaz) {
+                # stackertype=2 corresponds to a particular canonical case
+                #  that informed the code, but which I now see as an
+                #  edge case.  Two shared hazards have the same starting state,
+                #  1:5 and 1:6, for instance, but no if the input data 
+                #  appears more than once in the stacker(...)$X data set.
+                # If 1:5, 1:7, 1:9 and 2:3 were shared hazards, for 
+                #  instance, then 1:5 is the 'representative' for the first
+                #  three, and its result appears in all 3 zgamma elements
+                if (stackertype==1) htemp <- 1:nhaz
+                else {
+                    hash <- nhaz*smap[1,] + from.state
+                    htemp <- match(hash, hash)
+                }
+                for (j in unique(htemp)) {
                     irow <- (xstack$hazard == j) # rows for this haz
                     for (k in which(isgamma & cmap[,j]>0)) {
                         xcol <- cmap[k, j] # X has a col for each coefficient
                         temp <- X[irow, xcol]
-                        # if there are multiple Zgamma that affect hazard j,
-                        #  they accumulate (col j of cmap, element j of phhaz)
+                        # Any single j:k hazard can be part of only one shared
+                        #  baseline
                         if (all(temp== temp[1])) 
-                            phhaz[j] <- phhaz[j]* 
-                                    exp(temp[1]*fit$coefficients[xcol])
+                            zgamma[htemp==j] <- temp[1]*fit$coefficients[xcol]
                         else isgamma[k] <- FALSE
                     }
                 }
@@ -786,15 +827,15 @@ coxph <- function(formula, data, weights, subset, na.action,
                     # I don't think this should ever happen, but if it does we
                     #  need to redo the compuation of phhaz from scratch.
                     isgamma <- temp
-                    phhaz <- rep(1, ncol(tmap))
+                    zgamma <- rep(0, ncol(tmap))
                     for (j in 1:nhaz) {
                         irow <- (xstack$hazard == j) # rows for this haz
                         for (k in which(isgamma & cmap[,j]>0)) {
                             xcol <- cmap[k, j]
                             temp <- X[irow, xcol]
                             if (all(temp== temp[1])) 
-                                phhaz[j] <- phhaz[j]* 
-                                    exp(temp[1]*fit$coefficients[xcol])
+                                zgamma[k] <- zgamma[]+ 
+                                    temp[1]*fit$coefficients[xcol]
                             else isgamma[k] <- FALSE
                         }   
                     }
@@ -802,7 +843,7 @@ coxph <- function(formula, data, weights, subset, na.action,
             }
             if (any(isgamma)) {
                 vtype <- tdvar2+isgamma  # 0, 1 (TD) or 2 (isgamma)
-                fit$share <- list(vtype=vtype, scale= phhaz)
+                fit$share <- list(vtype=vtype, zgamma = zgamma)
             }
         }
 

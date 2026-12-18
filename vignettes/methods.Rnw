@@ -1447,6 +1447,313 @@ not using the IJ as
       d(t;z) &= \int_0^t (\xbar(s)-z) d\Lambda(s; z)
 \end{align*}
 
+\section{Parsing the model formula}
+\index{parse a multistate formula}
+For a multi-state Cox model we allow a list of formulas to take the place
+of the \code{formula} argument.
+The first element of the list is the default formula, whose left hand
+side is the response, e.g., \code{Surv(age1, age2, state)} and right hand
+side is a the default set of covariates for each transition.
+Later elements
+are of the form \code{transitions ~ formula/options}, where the left hand side
+denotes one or more transitions, and the right hand side is used to augment
+the basic formula wrt those transitions.
+
+The processing is broken into 3 functions
+\begin{description}
+ \item[parsecovar1] Break the formula into parts.  
+   The result is a list of left sides,
+   and a list of right sides, each of which has been partially parsed.
+   From the rhs information the coxph function can create a single 
+   ``working formula'' for the right hand side that has all of the covariates
+   and can be used in the call to model.frame.  
+   This ensures that all of the variables we need 
+   will be found in the model frame.
+   Further processing has to wait until after the model frame has been 
+   constructed,
+   i.e., if a left side referred to state ``deathh'' that might be a real state
+   or a typing mistake, we can't know until the data is in hand.
+ \item[parsecovar2]
+   Build the terms map \code{tmap}.  There is a row for each term in
+   the model, e.g. \code{age} or \code{factor(treatment)} or 
+   \code{ns(bilirubin, 3)}, and a column for each transition.
+ \item[parsecovar3] Build the cmap and smap matrices
+\end{description}
+
+ 
+Should we walk the parse tree of the formula, or convert it to character and use
+string manipulations?  The latter looks promising until you see a fragment 
+like this:
+\code{entry:death ~ age/sex + ns(weight/height, df=4) / common}
+Walking the parse tree is a bit more subtle, but we then can take advantage of 
+all the knowledge built into the R parser.
+A formula is a 3 element list of ``~'', leftside, rightside, or 2 elements if 
+it has only a right hand side.  Legal ones for coxph have both left and right.
+Here is the parse tree for a moderately complex formula:
+
+ \code{1:3 + 2:3 ~ strata(sex)/(age + trt) + ns(ht/wt, df=4) / common + shared}
+
+<<echo=FALSE, figure=TRUE>>=
+ptplot <- function(x, depth=0, ...) {
+    if (class(x) == 'call' || class(x)=='formula') {
+        temp <- lapply(x[-1], ptplot, depth=depth+1)
+        ypos <- lapply(temp, function(x) x$pos)
+        offset <- c(0, cumsum(unlist(lapply(ypos, max))))
+        if (length(ypos) > 1) {
+            for (i in 2:length(ypos)) 
+                ypos[[i]] <- ypos[[i]] + offset[i]
+        }
+            
+        mypos = mean(unlist(lapply(ypos, function(x) x[1])))
+        rlist <- list(pos= c(mypos, unlist(ypos)),
+             depth=c(depth, unlist(lapply(temp, function(x) x$depth))),
+             string=c(paste(class(x), deparse(x[[1]]), sep=': '), 
+                      unlist(lapply(temp, function(x) x$string))),
+             connect.n = c(length(temp),
+                           unlist(lapply(temp, function(x) x$connect.n))),
+             connect.y = c(unlist(lapply(ypos, function(x) x[1])) - mypos,
+                           unlist(lapply(temp, function(x) x$connect.y))))
+    }
+
+    else if (class(x) == '(') {
+        temp <- ptplot(x[[2]], depth+1)
+        rlist <- list(pos=c(temp$pos[1], temp$pos),
+                      depth= c(depth, temp$depth),
+                      string=c( '(: (', temp$string),
+                      connect.n = c(1, temp$connect.n),
+                      connect.y = c(0, temp$connect.y))
+    }
+
+    else if (is.recursive(x)) {
+        rlist <- list(pos=1,
+                      depth= depth,
+                      string= paste("List:", names(x), collapse=' '),
+                      connect.n=0)
+    }
+    else rlist <- list(pos=1,
+                       depth= depth,
+                       string= ifelse(is.name(x)|| is.numeric(x), as.character(x),
+                                      paste(class(x), x, sep=': ')),
+                       connect.n=0)
+
+    if (depth>0) return(rlist)  # recur the function
+    else {
+        #
+        # plot the results
+        #
+        frame()
+        pdepth <- -1 * rlist$depth  # plot larger depths lower on the graph
+        par(usr=c(range(rlist$pos), range(pdepth))+ c(-.8,.8,-.5, .5))
+        text(rlist$pos, pdepth, rlist$string, ...)
+        
+        j <- 0
+        for (i in 1:length(rlist$pos)) {
+            k <- rlist$connect.n[i]
+            if (k>0) {
+                segments(rep(rlist$pos[i],k), 
+                         rep(pdepth[i], k) -.2,
+                         rlist$connect.y[j+ 1:k] + rlist$pos[i],
+                         rep(pdepth[i], k) -.8, ...)
+               j <- j+k
+            }
+        }
+        invisible(rlist)
+    }
+}
+
+ptplot(1:3 + 2:3 ~ strata(sex)/(age + trt) + ns(ht/wt, df=4) / common + shared)
+@ 
+
+One of the challenges of designing the code is that to get the R parser to
+accept the formula and pass it forward to my routine, 
+the construct has to look like an actual R formula. 
+So for instance we can't have comma separated options
+like \code{1:2 + 1:3 ~ age + sex/ common,shared}
+
+\subsection{Break the formula into parts}
+The first helper routine \code{rightslash} will separate this into two
+parts at the rightmost slash, in this case the right hand part is a
+pair of options. 
+There are 4 possble options of common, shared, allhaz and init. 
+The first3 appear just as words, the last should have a set of
+values attached which become the \code{ival} vector.
+There will, of course, one day be a user with a variable named \code{common}
+who wants a nested term \code{x/common}. Since we don't look inside
+parenthesis they will be able to use \code{1:3 ~ (x/common)}.
+I have not yet encountered an actual coxph model where I wanted an x1/x2
+type of term, however.
+
+The \code{parse\_rightside} function takes the result of rightslash, figures
+out what options were present, and returns a simple list with the formula
+followed by the options.
+
+The left hand side of each formula specifies the set of transitions to which
+the covariates apply, and is more complex.
+Say instance that we had 7 states and the following statedata
+data set.
+\begin{center}
+  \begin{tabular}{cccc}
+    state & A&  N& death \\ \hline 
+    A-N- &  0&  0 & 0\\
+    A+N- &  1&  0 & 0\\
+    A-N1 &  0&  1 & 0\\
+    A+N1 &  1&  1 & 0\\
+    A-N2 &  0&  2 & 0\\
+    A+N2 &  1&  2 & 0\\
+    death&  NA & 3& 1 
+\end{tabular}
+\end{center}
+
+  Here are some valid transitions
+\begin{enumerate}
+   \item 0:state('A+N+'),   any transition to the A+N+ state
+   \item state('A-N-'):death(0), a transition from A-N-, but not to death
+   \item A(0):A(1), any of the 4 changes that start with A=0 and end with A=1
+   \item N(0):N(1,2) + N(1):N(2), an upward change of N
+   \item 'A-N-':c('A-N+','A+N-'); if there is no variable then the 
+     overall state is assumed
+   \item 1:3 + 2:3;  we can refer to states by number, 
+   \item (1:3):4 + 2:4 
+   \item 'A-N-':death, the transition to death
+\end{enumerate}
+
+Cut each left hand formula at any '+' signs using a `pcut` routine, leading to
+an \code{lhs} object that is list, one element per formula.  The lists
+for formulas 1, 2, 3, and 5 above will be of length 1, formulas 4 and 6
+become a list of length 2.
+The parsecovar1 routine returns the current \code{lhs} and \code{rhs}
+portions.
+The parent routine can now use \code{rhs} to build a single master 
+formula that contains all of the predictors, and use it to call model.matrix
+
+
+\subsection{Parse the individual fragments}
+\index{parse a multistate formula!transions}
+
+We will need to parse the left and right side of each : to determine
+the set of transitions for each formula. 
+To do this easily
+create a function for each column. For the above these are
+<<echo=TRUE, eval=FALSE>>=
+state <- function(x, values=statedata$state){
+    indx <- match(x, values)
+    if (any(is.na(indx))) 
+            stop("invalid state(s):", paste(unique(x[is.na(indx)]))) 
+    else sort(unique(indx))
+}
+A <- function(x, values=c(0,1,0,1,0,1,NA), xname="A") {
+    indx <- match(x, values)    
+    if (any(is.na(indx))) 
+        stop("value(s) not found in statedata variable", 
+             paste0(xname, ":"), 
+             paste(unique(x[is.na(indx)])))
+    else which(values %in% x)
+} 
+N <- function(x, values=c(0,0,1,1,2,2,3), xname="N") {
+    indx <- match(x, values)    
+    if (any(is.na(indx))) 
+        stop("value(s) not found in statedata variable", 
+             paste0(xname, ":"), 
+             paste(unique(x[is.na(indx)])))
+    else which(values %in% x)
+
+}
+death <- function(x, values=c(0,0,0,0,0,0,1), xname="death") {
+    indx <- match(x, values)    
+    if (any(is.na(indx))) 
+        stop("value(s) not found in statedata variable", 
+             paste0(xname, ":"), 
+             paste(unique(x[is.na(indx)])))
+    else which(values %in% x)
+}
+@
+
+These are created in a separate environment so as not to mix up with a
+user or system function, e.g., if the user were to name one of the columns
+of statedata as ``rep'' it won't mess up use of rep() in the 
+parse functions themselves.
+We also create constants for those state names which are legal R variable
+names, i.e., dementia=5 and death =6.
+The above allows is to simply evaluate \code{N(1,2)} or \code{death}  
+when we find in in the parse tree.
+R has the neat ability to have both a function `death()` and a numeric constant
+`death`, it fetches the correct one based on context.
+
+\subsection{Creating tmap and smap}
+\index{parse a mulitstate formula!maps}
+
+A key pair of matrices in the final model are \code{cmap} and \code{smap}.
+The first marks the mapping between coefficients transitions, the second
+the map between strata and transitions.
+
+The parsecovar2 routine creates the first stepping stone to this via an integer
+tmap array with dimensions of (1+ nterm, state1, state2).
+Its first row corresponds to an intercept, the remainder to terms that
+appear in the formula.  Essentially, each column of tmap is a a separate
+formula for each transition.
+In order to ensure that we don't use the same integer index for more than
+one coefficient, start with a matrix dmap that is the same size as tmap, whose
+values are 1, 2, \ldots.  It is the tmap we would have if every term appeared
+in every transition, and all possible transitions occurred.
+
+Initialize tmap with the default formula. If a term 'male' is in the default, 
+then dmap['male',,] is copied over to tmap['male',,]. tmap[1,,] is set to
+dmap[1,,] for all transitions that were seen to occur, i.e., positive elements
+in the transitions matrix.
+Then process each formula in turn.
+\begin{enumerate}
+  \item Expand the left hand size, making use of statedata if present.
+    c(1:3):c(2:4) will expand to 9 state1:state2 pairs.  
+  \item If this formula does not have the /allhaz option, reduce this list to
+    the contain only transition pairs that appear in the transitions matrix
+  \item Use update.formula to partition right hand side terms into additions
+    versus deletions (deletions are rare, but allowed)
+  \item Add the variables on the right hand side to all of the selected
+    formulas
+    \begin{itemize}
+      \item Default: copy dmap[additions, state1, state2] to 
+        cmap[term, state1, state2] for all the added terms. Set cmap
+        to 0 for deleted ones.
+      \item If there is a +1 in the formula, the above line includes the
+        intercept as one of the terms
+      \item  If there is a /common modifier, then dmap element(s) for
+        the first term1:term2 pair in the set is copied to all the 
+        selected transitions of cmap; 
+        cmap will now contain duplicate values
+      \item  A /shared modifier is equivalent the 1/common, it does not imply
+        /common for any non intercept terms in the formula.
+    \end{itemize}
+  \item Shared intercepts, either by '1' or /shared, are kept track of in
+    the baseline vector. At the end the shared ones need to be reported out
+    as a separate variable.
+\end{enumerate}
+    
+At the end only transitions with a non-zero baseline will be retained in the
+returned tmap array, which is folded from an array of (term, state1, state2) to
+a matrix of (term, transition).  
+The values of tmap are renumbered as 1, 2, \ldots.
+
+If we have a transition with no covariates, which is not uncommon
+in multi-state models for a time dependent covariate, then all the non-intercept
+rows for that transition will be zero.
+   
+The allhaz modifier is a statement by the user that they accept the consequeces.
+One can for instance create a column in tmap for a transition with no events
+and unique coefficients for some variable x1.  The estimated coefficient for
+that variable will then be NA.
+
+\subsection{Create cmap}
+The cmap object has a row for each variable in the X matrix (each col of X)
+and a row for each transition.
+First, for any term that represents multiple rows in X, such as a factor,
+that row in tmap is translated to multiple rows in cmap.
+This task is not hard, just fiddly, to keep track of coefficient numbers versus
+term numbers.
+
+If there are phbaseline terms, then manufacture rows in cmap for those. These
+are dummy variables for the affected strata which will be manufactured by
+the coxph function, they are not in the data.
+
 \section{Shared hazards}
 The vignette on shared coefficients and shared hazards in the survivalVignettes
 package gives important background on this problem. 
@@ -1523,16 +1830,17 @@ first male coefficient, $X_i$= (male, nafld) as the data vector for each.
 \end{align}
 Equation \eqref{nogamma} has no $\gamma_1=0$ term since we have \code{(2:4):5}
 rather than \code{(1:4):5}.
-Think of the right hand side as $Z\gamma + X\beta$, a covariate/coefficien
+Think of the right hand side as $Z\gamma + X\beta$, a covariate/coefficient
 block for shared proportional hazards (Z= notzero) and another for covariates
-(X= nafld, male).
+(X= nafld, male). The printout has the label \code{notzero} for the gammas,
+but they are marked as gamma coefficients by the asterisk.
 
 The \code{stacker} routine creates a working $X$ matrix with a block of rows for
 each of the 7 baseline hazards and a column for each of the 17 coefficients,
 along with $Y$ and strata vectors.
 \begin{itemize}
   \item Block 1 contains all those rows at risk for a 1:2 transition, 
-    which is all those rows with initial state of 1. The 0/1 status variable
+    i.e., all rows with initial state of 1. The 0/1 status variable
     for this block is 1 if the row ended in a transition to state 2.
     Covariate columns that don't play a role in this transition are 0.
   \item Likewise block 2 for 2:3 transitons, etc., per the Baseline row in 
@@ -1545,7 +1853,54 @@ along with $Y$ and strata vectors.
     position in the smap vector.
 \end{itemize}
 
-The coxph routine uses this information to reason out two things. The first
+The coxph routine passes this expanded X, Y, strata (share variable) to the
+standard coxph fitting routine (agreg.fit, which class agfit4.c), 
+without further thought.  Those routines aggressivley recenter columns of
+$X$, in mid iteration even, in order to preserve numerical accuracy.
+
+But now look a slightly modified fit, where we have replaced the 0/1 male
+variable by 2/3.
+
+<<female>>=
+ndata$male23 <- 1 - ndata$male
+
+nfit2 <- coxph(list(Surv(age1, age2, event) ~ nafld + male23,
+                    1:2 + 1:3 + 1:4 ~ nafld + male23 / common,
+                    2:3 + 2:4 ~ nafld + male23/common,
+                    c(2,3,4):5 ~ notzero,
+                    0:5  ~ 1 / common), 
+               data=ndata, id= id, istate= cstate)
+all.equal(nfit2$loglik, nfit$loglik)
+round(coef(nfit, matrix=TRUE) ,2)
+round(coef(nfit2, matrix=TRUE),2)
+@ 
+
+Just as expected, the log-likehihood has not changed nor have the coefficients
+for nafld or male sex.
+What was unexpected is that the shared intercept coefficients have all
+changed. In the shared coefficients vignette we walk through the math of
+this: in a linear model with separate interecepts and slopes per group the
+intercepts also behave in exactly this way.
+However, we pointed out just above that the internal code also recenters
+variables --- is our entire algorithm at risk?
+This question gave me fits.
+\begin{itemize}
+  \item A key insight is that the expanded X matrix, returned by the stacker
+    routine, has a column for all 17 of the covariates: call them z1--z17.
+    Every term in the hazard ratio has all 17 covariates in both the numerator
+    and denominator.  A constant can be added or subtracted from any one of
+    the z variables at will.  The underlying algorithm is safe.
+  \item Addition of a constant to \code{male}, \emph{before} calling stacker
+    to expand the data, is a different kettle of fish.  The coefficient map
+    \code{cmap} tells us that z10 = male for rows of the expanded X
+    which correspond to the 2:5 transition; z10 is set to 0 for rows that
+    correspond to the other transitions. 
+    Replacing male with male23 has not added a constant to one of the z
+    variables, and thus the solution changes.
+\end{itemize}  
+
+As a final step, the coxph uses the result from stacker to reason out
+two things. The first
 is what covariates in this working matrix are time dependent, and which of those
 are constant within every subshare value.  Such covariates can be shifted from
 the $X\beta$ to the $X\gamma$ portion of our model.
@@ -1554,124 +1909,176 @@ This information is returned as a list \code{shared} with two elements:
 the first is a vector of 0/1/2 values, identifying each row of cmap as a 
 variable that is ordinary, time-dependent, or ``moved to Z''. 
 The second is a vector of $exp(Z\gamma)$ values, one per hazard. The $Z$ 
-values themselves do not need to be saved.
+values themselves do not need to be saved.  A transition without a scaling
+factor will have a zero entry.
+This information is used by the print routine to mark covariates, for
+instance.
 
-In creating the cumulative hazard and probability in state estimates, the
-survfit.coxphms function, for each curve
-\begin{enumerate}
- \item Recenter each column of the $X$ matrix to match the target $x$ of the
-   curve, then call stacker to recreate the working X matrix.
- \item Form $\eta=X\beta$, ignoring those coefficients that were moved to $Z$.
-   This is done by zeroing those elements of the coefficient vector.
- \item Sums of events and risk, for each subshare are computed by the coxsurv1
-   or coxsurv2 routine, within the multihaz function.
- \item Compute the shared hazards as sum(event)/sum(risk * exp(Zgamma)), where
-   the sum is over the subhazards that are bundled.  Then the
-   individual hazards as exp(Zgamma) * shared.
-\end{enumerate}
+\subsection{Multistate coxph survival}
 
-In the fit, there is no distinction between the $\gamma$ coefficients 
-of our equations,
+For ordinary coxph models, the following is a classic textbook identity
+$$
+ \Lambda(t; x) = \Lambda(t;z) e^{(x-z)\beta}
+$$
+That is, if you know the cumulative hazard function for some given 
+covariate vector $z$, then the some other covariate vector $x$ can be
+obtained by a simple multiplication. 
+Since the predicted survival curve satisfies $S(t)= \exp(-\Lambda(t))$
+this simple formula carries over for the curves as well.
+The text often use $z=0$ as the baseline, a vector of all zeros.
+We have long been aware that this is a bad idea if the target covariate
+$x$ is far from zero due to potential overflow in the exponent,
+a study where ages range from 90 to 95 say.  
+We long thought that using the covariate means as $z$ was okay, as found in
+the means component of a coxph result, but github issue 326 has cured us
+of that illusion.
+Numerically, if the newdata argument to survfit has multiple rows, it is
+safest to compute a new curve for each line de novo, using the chosen
+target values. 
+
+Now consider the multistate case.
+Let $\eta= XB$ be the matrix of linear predictors, with a row for each
+observation in the data and a column for each transition.
+As a slight abuse of notation use the $jk$ pair as a second subscript, 
+i.e., $\eta{145}$ is the linear predictor
+for observation $i$, and the column belonging to the 4:5 transition.
+Let $z$ be the covariate vector for which we desire a predicted curve.
+If there are no shared hazards, the hazard increment at time $t$ is
+\begin{align}
+ \lambda_{jk}(t; z) &= e^{zB_{.jk}} \frac{\sum_i dN_{ijk}(t)} 
+     {\sum_i Y_{ij}(t) e^{\eta_{ijk}}}  \label{shhaz1a}\\
+     &= \frac{\sum_i dN_{ijk}(t)} {\sum_i Y_{ij}(t) e^{(X_i-z)B_{.jk}}}
+       \label{shhaz1b}
+\end{align}
+In the above $B_{.jk}$ is the column of the coefficient matrix corresponding
+to transition $j:k$.
+In the second equation we have subtracted $z$ from each row of $X$, consistent
+with the numerical lessons we learned in the ordinary Cox model.
+(If for example there is a variable in X that ranges from 1e6 to 1e6+5 then
+ exp(zB) is certain to overflow.)
+This is a subtraction done before expansion with stacker, however; do we get
+away with it?  The answer is yes, because the above equation is limited to those
+at risk for a single transition.  The data rows with $Y_{ij}=1$ are exactly
+the rows that will be in the $jk$ strata of the expanded X and Y. The $jk$
+column of $B$ has zeros for any variable that does not participate in the
+prediction for this transition; those variables have no effect with or 
+without subtraction of that element of $z$.
+So in this case, subtraction can occur either before or after the expansion.
+
+Now assume that there is a shared hazard, as in the case of nfit or nfit2 above.
+Covariates that are marked with an asterisk in the printout, \code{notzero}
+in this case (\code{nfit\$share\$vtype==2}) are ones whose effects should be 
+moved from the $\beta$ to the $\gamma$ side of the ledger. 
+The shared hazards in this example are the transitions found in columns 
+7--10 of cmap (\code{nfit\$smap=8}).
+The hazard increment for each of the first 6, non-shared transitions is found
+in Formula \eqref{shhaz1a} above, just as before.
+The derivation of shared hazard for smap= 7 is below.
+The notzero coefficient has been removed from z, X, and
+B, one less column for the first 2, one less row in the second.
+
+The shared baseline and hazard increments at time $t$ are
+\begin{align}
+   \lambda_{07}(t)& = \frac{\sum_{j=1}^4 \sum_{i=1}^n dN{ij5}(t)}
+   {\sum_{j=1}^4 \sum_{i=1}^n  Y_{ij}(t)e^{\gamma{j5}+ \eta_{ij5}}}  
+      \label{shhaz2a}\\
+   \lambda_{015}(t;z)&= e^{\gamma_{15} + zB_{.15}}  \lambda_{07}(t)
+      \label{shhaz2b} \\
+   \lambda_{025}(t;z)&= e^{\gamma_{25} + zB_{.25}}  \lambda_{07}(t) \\
+   \lambda_{035}(t;z)&= e^{\gamma_{35} + zB_{.35}}  \lambda_{07}(t) \\
+   \lambda_{045}(t;z)&= e^{\gamma_{45} + zB_{.34}}  \lambda_{07}(t) 
+\end{align}
+  
+Above we have labeled the shared baseline as $\lambda_{07}$.
+It involves both the $\gamma$ coefficients, and
+the non-gamma coefficients in $B$.
+Subtracting the target level $z$ from $x$ does not induce a simple
+scale shift in the denominator \eqref{shhaz2a}, as the impact of that
+shift is different for each of the four sub-sums in the denominator.
+We still need to be on guard against large $x$ values;
+one possiblity is to subtract a single common constant $c$ from the $\eta$ 
+values in the denominator, and the same from the argument to exp in the 
+scale factors of the four individual hazards, the mean $\eta$ value say.
+It is important to do the subtraction before calling the exp() function.
+ 
+In the coxph fit itself, there was no distinction between the $\gamma$ 
+coefficients of our equations,
 which are associated with proportional baseline hazards, and the $\beta$
-coefficients associated with per-subject covariates.
-This distinction is recovered at the end of the fit, by identifying 
+coefficients associated with per-subject covariates.  They are all part
+of a common coefficient vector.
+This distinction is recovered at the end of the fit by identifying 
 components of $XB$ that are constant within each sub-hazard of a shared
 hazard. Such terms are effectively independent of subject, and we assign
 them to the $X\gamma$ portion.  This is important later, when computing
 absolute risks.
-If any are identified, a phZ matrix is included that duplicates relevant
-rows of cmap, and contains relevant value from the $Z$ matrix.
-By definition, a time-fixed covariate is not eligible, and (IMHO) it
-makes no sense to have a TD covariate which is sometime bundled with the
-hazard and sometimes not, as I have no blueprint to create a proper curve
-in such a case.
+If any are identified, a \code{share} component is added to the coxph
+object with two elements; \code{vtype} identifies each row of cmap as
+ being associated with a constant
+covariate (0), a time-dependent covariate (1), or a $\gamma$ coefficient (2).
+The \code{zgamma} component will be a matrix with one row for each type 2
+coefficent and one column per transition, containing the $z\gamma$ 
+contribution to that transition.
+It makes no sense (IMHO) to have a TD covariate which is sometime bundled with
+a baseline hazard and sometimes not, and we have no
+blueprint to create a proper curve in such a case.
 
+Consider a case that is detailed more carefully in the shared vignette.
+Assume that there were 7 states A1/A2/A3, B1/B2/B3 and death, such as might 
+occur when A and B have been split using a time-dependent covariate.
+Then assume that the user has stated that all 9 A:B transitions have an 
+identical baseline hazard, and imagine a time point with 7,6, and 5 observations
+in the A1/A2/A3 states. Focus on the A:B shared baseline hazard
+\begin{itemize}
+ \item For the partial likelihood term, the denominator will included all 18
+   data rows, since all are at risk of an A:B transition
+ \item For the baseline hazard, the denominator will include 3 copies of each.
+   An A1 subject contributes expected counts to all of A1:B1, A1:B2, and A1:B3,
+   and the final expected counts at this time point have to satisfy
+   sum(observed)= sum(expected)
+ \item I spent a very long time laboring under the mis-assumption that the 
+   baseline hazard and partial likelhood denominators should be identical.
+\end{itemize}
+The stacker routine has an option \code{type} of 1 or 2 to choose between
+the denominator above (type 1), and one that includes at most one copy of each
+subject in a risk set. The absolute risk code uses the first.
+The X, Y and shared components of the result are used to create the baseline
+hazard.
 
-Two cases have led to a lot of thinking.
-The first is one that I don't yet see any use for. Imagine a semi-competing
+One impediment has been that I have only been able to come up with 
+single example where a shared hazard for two transitions A:B and A:C, 
+starting in the same state, makes sense. 
+That is case where all coefficients for the 9 A:B 
+transitions are shared, and the baselines are the same, which is denoted as
+type 2 in a call to stacker.
+In the vignette it arises when the non-demented and demented state are each
+sub-divided, in order to track evolution of a time-dependent covariate.
+
+Imagine instead a semi-competing
 risks problem, with arrows for A:B, A:death, and B:death; and further that
 the user asked for a single shared hazard using \code{+ shared}.
-The above code will lead to three substrata: A:B and A:death contain exactly the
+Then the A:B and A:death substrata contain exactly the
 same data rows (all rows with initial state A), 
-but one set has an extra variable ph(A:B); the third subgroup has all rows with
-initial state of B. 
-The code will work, but the likelihood is a puzzle to me.
+but one set has an extra variable ph(A:B); while the B:death substrata
+has all rows with initial state of B. 
+In order to estimate the ph() coefs the coxph partial-likelhood's denominator
+will need to include a 3 substrata, i.e., will use type 1.
+Said code will work, but the likelihood is a puzzle to me.
 \begin{itemize}
-  \item In one sense, each subject in state A actually is a risk twice, 
+  \item In one sense, each subject in state A is at risk twice, 
     once for an A:B and once for an A:death transition. 
-  \item This setup does generate martingal residuals that sum to 0, and curves
+  \item The setup will generate martingal residuals that sum to 0, and curves
     that are properly proportional
   \item A robust variance should counter the dual appearance of the same subject
     twice in a risk set
-  \item Yet, a risk set containing clones feels wrong.
+  \item Yet, a risk set containing clones just feels wrong.  I am not convinced
+    that it is a proper likelihood, and thus not sure what an ``MLE'' from
+    such a setup actually represents.
 \end{itemize}
 
-
 The example that has caused the most thinking is from the dementia data set,
-which is included in the mshmm package. We need to treat amyloid
-level as a state, because it is time dependent.  There are 4 levels of amyloid,
-along with outcomes of non-demented (ND), dementia, and death.
-This led to the state space below:
-
-<<amyloidsstate, fig=TRUE>>=
-astate <- c(outer( c("miss", "low", "mod", "high"),c("ND", "dem"),
-                  paste, sep="\n"), "death")
-amat <- matrix(0, 9, 9, dimnames=list(astate, astate))
-for (i in 1:3) { amat[i, i+1] <- 1; amat[i+4, i+5] <- 1} # right arrows
-for (i in 1:4) {amat[i, i+4] <- 1} #down arrows
-amat[1:8,9] <- 1
-amat[1,3] <- amat[1,4] <- .6
-
-amat2 <- amat
-amat2[2,4] <- amat2[6,8] <- .6
-amat2[3,2] <- amat2[4,3] <- 1
-amat2[1,6] <- amat2[1,7] <- amat2[1,8] <- amat2[2,7] <- 1
-
-temp <- sum(amat2[,-9] >0)
-statefig(rbind(4,4,1), amat2, acol=rep(1:0, c(temp,8)),
-         alty= (1 + 1*(amat2 != amat))[amat2 >0], offset=.01)
-@ 
-
-We have left out arrows for the 8 transitions to death to make the
-figure less busy.
-The solid lines are transitions we expect, i.e., amyloid accumulates,
-without jumps, and does not change at the exact same instant as
-cognition. The dashed lines are observed transitions that don't fit this
-model. But, the transition-based likelihood needs to account for \emph{all}
-observed transitions.  
-The two solid arcs from missing amyloid to moderate and high
-are consequences of the fact that the amyloid ligand for PET (Pittsburgh
-compound B) was not available until several years after the study started, so
-many imaged subjects start out with a series of non-imaged visits. 
-Due to application of LVCF, no one reverts to the missing state.
-
-If we declare that all transtions from ND to dementia have a shared baseline
-hazard based on amyloid group: \code{D(1):D(2) ~ agrp +1 / common}, this
-implies that all possible transitions from ND to dementia have the same
-hazard. That is, all 16 of them.  
-The code really has no choice but to believe the user's declaration.
-The result in the stacker routine will be 16 subshare sets for that transition,
-with every at risk observation (current state of ND) appearing in 4 of
-them.
-The partial likelihood for each observed ND:dementia transition will
-have all of these, so 4 copies of each.  We can factor this out, giving
-a constant term of -log(4) time the number of events in the LPL, thus
-the PL will maximize with exactly the same coefficients as before.
-Still, the ``wrong'' PL bothers me, and a lot of the excursions documented
-in stacker.R (comment block with Dec2024) are based on this, and an attempt
-to correct it.
-
-We need all 4 copies to get a proper cumulative hazard, however, since
-the solution needs to obey sum(expected) = sum(observed), and the left hand
-side of this equation will have all 16 hazards. 
-The real problem is that this is
-the correct solution to the wrong estimate.
-Say for instance that the ND:dementia rate is 1/20 person-years but the 
-amyloid low:mod rate was 1/200.  The above forces both of them to be about
-11/200.
-What we actually want is an additive model.  
-This is not supported by the coxph/survfit code; one needs to use the 
-intermittent likelihood of mshmm.
+which is included in the mshmm package. See the ``Shared coefficients and 
+shared hazards'' vignette for a through discussion of that, along with a
+proposed solution.
 
 \subsubsection{The assign attribute}
 Consider a 3 state model with the following call

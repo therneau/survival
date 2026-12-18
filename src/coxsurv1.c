@@ -13,7 +13,7 @@
 **  and outputs values for each transition, at each of the prespecified time
 **  points. In a multistate model we need the values for all strata,
 **  even if there was no event in some particular transtition at that time
-**  point.  When there are extranal strata in the model, e.g.,
+**  point.  When there are external strata in the model, e.g.,
 **  coxph(Surv(time, status) ~ age + strata(inst), lung), then this
 **  routine will be called separatedly for individual strata, with otime the
 **  event times in that stratum.  Ditto for a multistate model that had

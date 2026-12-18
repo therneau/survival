@@ -1,17 +1,17 @@
-# Over the next few years the plan is to migrate all of the material out of
+# Over the next several years the plan is to migrate all of the material out of
 #  noweb, with documentation in the methods vignette. I like noweb (T Therneau)
 #  but its set of users is near zero, and the package needs to move to a more
 #  open model of maintainance and developement.
+# Any time a component needs serious work, we will tackle that particular one
+#  and comment it out of this file.  
 #
 PARTS = main.Rnw \
 	exact.nw \
 	agreg.Rnw \
 	coxsurv.Rnw \
-	coxsurv3.Rnw \
 	finegray.Rnw \
 	predict.coxph.Rnw \
 	survexp.Rnw \
-	parse.Rnw \
 	pyears.Rnw pyears2.Rnw \
 	residuals.survfit.Rnw \
 	residuals.survfit2.Rnw \
@@ -24,7 +24,9 @@ PARTS = main.Rnw \
 #       coxph.Rnw
 #	concordance.Rnw \
 #	coxsurv2.Rnw \
+#       coxsurv3.Rnw \
 #	coxdetail.nw
+#	parse.Rnw \
 #	plot.Rnw \
 #	residuals.survfit2.Rnw\
 #	tmerge.Rnw\
@@ -32,21 +34,21 @@ PARTS = main.Rnw \
 
 SFUN =  agreg.fit.R \
 	finegray.R \
-	parsecovar.R \
 	predict.coxph.R \
 	pyears.R \
 	print.pyears.R \
 	residuals.survreg.R\
 	statefig.R \
 	survexp.R \
-	survfit.coxphms.R \
 	yates.R 
 #	cox.zph.R
 #       coxph.R
 #       concordance.R \
 #	model.matrix.coxph.R \
+#	parsecovar.R \
 #	plot.survfit.R \
 #	residuals.survfitcox.R \
+#	survfit.coxphms.R \
 #	survfit.R \
 #	tmerge.R \
 

@@ -165,7 +165,7 @@ predict.coxph <- function(object, newdata,
             else {
                 pred <- se <- double(nrow(mf2))
                 newx <- newx - rep(object$means, each=nrow(newx))
-                newrisk <- c(exp(newx %*% object$coef) + newoffset)
+                newrisk <- c(exp(newx %*% object$coef + newoffset))
                 # This was added in May 2024, and removed a few weeks later
                 #  For (time1, time2) type survival estimates P(dead at t2 | alive at t1),
                 # which I saw no use case for.  But a user did.  Added notes to .Rd file

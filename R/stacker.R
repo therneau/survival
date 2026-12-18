@@ -1,71 +1,55 @@
 #
 # This routine creates a stacked data set.
-# The key input is the cmap matrix, which has one row for each column 
-#  of X and one column per transition.  It may have extra rows if there are
-#  proportional baseline hazards
-# The first row of smat contains state to strata information.
-# Input data is X, Y, strata, and initial state (integer).
+# The key input is the cmap (coefficient map) matrix, which has one row for 
+#  each X covariate and one column per transition.  It may have extra rows if
+#  there are proportional baseline hazards, corresponding to variables that 
+#  stacker will be required to manufacture
+# The first row of smap (strata map) contains enumerates the baseline hazards,
+#  a duplicated value denotes a shared hazard. Further rows, if present,
+#  correspond to strata() statements in the model itself.
+# Input data is X, Y, and initial state (integer).
 # The model.frame is used only for strata, currently a rare case in multistate
+# States is the vector of states
+# Type: 1 or 2 determines risk sets, see the methods vignette for more 
+# allhaz: for a coxph call, any transitions with no covariates are omitted
+#   from the output X matrix, but survfit.coxphms wants all the hazards
 #
-# For each transition the expanded data has a set of rows, all those whose
-#  initial state makes them eligible for the transition.  
-# Strata is most often null; it encodes a users strata() addition(s). Such terms
-#  occur less often in multistate models (in my experience so far.)
+# smap is almost always a single row. Further strata are rare in multistate
+#  models (in our experience so far).
 #
-stacker <- function(cmap, smap, istate, X, Y, mf, states, dropzero=TRUE) {
-    from.state <- as.numeric(sub(":.*$", "", colnames(cmap)))
-    to.state   <- as.numeric(sub("^.*:", "", colnames(cmap)))
+stacker <- function(cmap, smap, istate, X, Y, mf, states, type=1, 
+                    allhaz=FALSE){
+    cmstate  <- colnames(cmap)
+    from.state <- as.numeric(sub(":.*$", "", cmstate))
+    to.state   <- as.numeric(sub("^.*:", "", cmstate))
 
-    # just in case cmap has columns I don't need (I don't think this can
-    #  happen
-    check <- match(from.state, istate, nomatch=0)
-    if (any(check==0)){
-        # I think that this is impossible
-        warning("extra column in cmap, this is a bug")  # debugging line
-        # browser()
-        cmap <- cmap[,check>0, drop=FALSE]
-        smap <- smap[,check>0, drop=FALSE]
-        from.state <- from.state[check>0]
-        to.state <- to.state[check>0]
+    # attr(Y, 'states') may have fewer elements than 'states'
+    temp <- match(attr(Y, "states"), states)
+    ny <- ncol(Y)
+    endpoint <- c(0, temp)[1L + Y[,ny]]  # 0 = censored
+    # transition =0 for censored obs, column of cmat for an event
+    transition <- match(paste(istate, endpoint, sep=':'), cmstate, nomatch=0)
+
+    # 
+    # Dec 2026: delete an entire block of comments describing our back and 
+    #  forth dance wrt the proper consequence of shared hazards, finally
+    #  resolved by consideration of extended examples in the "shared
+    #  coefficients and shared baselines" vignette.
+    if (!allhaz) {
+        # called by coxph to create the data for computing the partial 
+        #  likelihood, beta, var(beta), etc.
+        # a. Create output for any transition set that has covariates
+        # b. The risk set for any set has at most one copy of any row
+        keepcol <- apply(cmap>0, 2, any)
+    } else { #called by survfit to create absolute risks, all transitions count
+        keepcol <- rep(TRUE, ncol(cmap))
     }
-    endpoint <- c(0, match(attr(Y, "states"), states))
-    endpoint <- endpoint[ 1 + Y[,ncol(Y)]]  # endpoint of each row, 0=censor
-
-    # Jan 2021: changed from looping once per strata to once per transition.
-    #  Essentially, a block of data for each unique column of cmap.  If two
-    #  of those columns have the same starting state, it makes me nervous
-    #  (statistically), but forge onward and sort the issues out in the
-    #  fits.
-    # Dec 2024: change to once per stratum.  The issue was multiple
-    #  transitions like 1:4 and 1:5 in the same stratum, which led to the
-    #  same row of data twice in one stratum; which is not valid.
-    # May 2025: further update in conjunction with "Shared coefficients
-    #  and shared baselines in multistate models", which forced a re-thinking
-    #  of the process.  For the use cases found there, the code below is now
-    #  correct.  For others, the data produced may be questionable;
-    #  we await an actual use case to work things out.
-    # The constructed X matrix will have a block of rows for each column of
-    #  cmap such that: the column is not 0, it is not a duplicate of another
-    #  cmap column that is in the same stratum.  
-    # June 2026: Further thought has shown that for every practical use case
-    #  that I know, the resulting shared strata should have exactly 1 copy of
-    #  each row that was at risk for one of the shared transitions.  Since 
-    #  every row has a single istate, the simple way to handle this is to
-    #  select istate in list of "from" states.
-    # July 2026: Carrying through a difficult case, carefully, I now think 
-    #  that the 2021 argument is the right one. We have come full circle.
-    # The methods vignette has more discussion. See the 'shared hazards' secton.
-
-    # Don't create X and Y matrices for transitions with no covariates, for
-    #  coxph calls (dropzero TRUE). But I need them for survfit.coxphms.
-    if (dropzero) keepcol <- apply(cmap>0, 2, any)
-    else keepcol <- rep(TRUE, ncol(cmap))
     baseline <- smap[1,]
     ugrp <- unique(baseline[keepcol])  # the shared strata
-    nblock <- length(ugrp)  # total number of blocks
-
-    # Pass 1 to find the total data set size
+    nblock <- length(ugrp)  # total number of "blocks" of data to create
     n.perblock <- integer(nblock)
+
+    # Pass 1, precompute how many rows are in the final X and Y matrices
     cgrp <- vector("list", nblock)
     icount <- table(istate)
     for (i in 1:nblock) {
@@ -74,7 +58,8 @@ stacker <- function(cmap, smap, istate, X, Y, mf, states, dropzero=TRUE) {
         # cgrp[[i]] will be a vector, 99% of the time there are no shared
         #  baseline hazards and it will be of length 1
         #
-        n.perblock[i] <- sum(icount[from.state[k]])
+        if (type==2) n.perblock[i] <- sum(istate %in% from.state[k])
+        else n.perblock[i] <- sum(icount[from.state[k]])
     }
     
     # The constructed X matrix has a block of rows for each stratum
@@ -85,34 +70,68 @@ stacker <- function(cmap, smap, istate, X, Y, mf, states, dropzero=TRUE) {
     #  and in that case shared and subshare will be identical, and every
     #  element of submap a list of length 1
     shared   <- rep(1:nblock, n.perblock) # the shared baseline number
-    subshare <- integer(n2)
-    newstat <- integer(n2)  # new status
+    subshare <- integer(n2) # willl be filled in
+    newstat <- integer(n2)  # 0/1 status in the new Y
     Xcols <- 1:ncol(X)
-    hasph <- nrow(cmap) > ncol(X)  # there are constructed PH variables
+    hasph <- (nrow(cmap) > ncol(X))  # there are constructed PH variables
     kk <- 0
 
-    for (i in 1:nblock) {
-        j <- cgrp[[i]]
-        # older code, push out a block for each unique istate
-        #   jinit <- unique(from.state[j])
-        #   for (k in jinit) {
-        # Now, push out a block for each transition j
-        for (k in j) {
-            subject <- which(istate %in% from.state[k]) # data rows in strata
-            nr <- kk + seq(along.with =subject)  # rows in the newX for subblock
-            rindex[nr] <- subject
+    # Case 1: The simple case: create a separate block for each transtition.
+    #   at risk: all those with istate== from[k]
+    #   status: (endpoint== to[k])
+    #   shared = shared strata number (value in baseline variable)
+    #   subshare= transition number
+    if (type==1) {
+        for (i in 1:nblock) {
+            for (j in cgrp[[i]]) {
+                # the transitions in this block
+                subject <- which(istate == from.state[j])
+                nr <- kk + seq(along.with =subject)  # rows for this block
+                newstat[nr]  <- 1L*(endpoint[subject] == to.state[j])
+                rindex[nr] <- subject
+                subshare[nr] <- j
+                nc <- cmap[Xcols,j] # coefficients for this subshare
+                newX[nr, nc] <- X[subject, which(nc>0)]
 
-            subshare[nr] <- k
-            nc <- cmap[Xcols,k] # coefficients for this subshare
-            newX[nr, nc] <- X[subject, which(nc>0)]
-            if (hasph && any(cmap[-Xcols,k]>0)) {
-                # constructed PH variables aren't in X, but act like x=1
-                newX[nr, cmap[-Xcols,k]] <- 1
+                if (hasph && any(cmap[-Xcols,j]>0)) {
+                    # constructed PH variables aren't in X, but act like x=1
+                    newX[nr, cmap[-Xcols,j]] <- 1
+                } 
+                kk <- max(nr) # move the index forward
             }
-            event.that.counts <- (endpoint[subject] %in% to.state[k])
-            newstat[nr] <- ifelse(event.that.counts, 1L, 0L)
-        
-            kk <- max(nr)
+        }
+    }
+    #
+    #  Type=2 can arise with crossed hazards, see the 'shared hazard, disjoint
+    #    disjoint pairs' section of the "Shared coefficients and shared
+    #    baseline vignette for a the relevant example; it is uncommon.
+    #  The particular case rises when a. there is an A:B and A:C pair of
+    #    states with a shared baseline, but that baseline stratum should not
+    #    have 2 copies of the any observations, which is not what will occur
+    #    with type =1.
+    #  At risk: all at risk for any one of the transitions in the set
+    #  Event: observation whose istate:event combo is in the set
+    #  Algorithm: say that A:B, A:C and A:D were the three transitions in this
+    #    set that are transitons from A.  The output will have a single
+    #    sub-transtion labeled A:B that contains all those at risk who started
+    #    in A.  The calling routine will have ensured that the A:B, A:C, and 
+    #    A:D columns of cmap are identical
+    else {  #type =2
+        for (i in 1:nblock) {
+            btran <- cgrp[[i]] # the transitions in this block (cols of cmap)
+            # b2 are the chosen representatives
+            b2 <- btran[unique(match(from.state[btran], from.state[btran]))]
+            for (j in b2) {
+                subject <- which(istate == from.state[j])
+                nr <- kk + seq(along.with =subject)  # rows for this block
+                newstat[nr]  <- 1L*(transition[subject] %in% btran)
+                # transition[] will be istate:0 for censored obs
+                rindex[nr] <- subject
+                nc <- cmap[Xcols,j] # coefficients for this subshare
+                newX[nr, nc] <- X[subject, which(nc>0)]
+                subshare[nr] <- j
+                kk <- max(nr)
+            }
         }
     }
 

@@ -20,12 +20,18 @@ function(formula, newdata, se.fit=FALSE, conf.int=.95,
         stop("using a covariate path is not supported for multi-state")
     missid <- TRUE
     individual <- FALSE
-    if (se.fit) {
+    if (se.fit || !missing(conf.type) ||
+        (!missing(conf.int) && is.numeric(conf.int))) {
         warning("se.fit not yet implemented for multistate coxph models")
         se.fit <- FALSE
     }
+    
+    if (nrow(object$smap) >1 && any(object$smap[-1,] ==0)) {
+        stop("survfit method not yet available for a coxphms fit that has ",
+             "per-transition strata() terms")
+    }
 
-    # process options, set up Y and the model frame for the original data
+    # process options
     if (!missing(type)) {  # old style argument
         if (!missing(stype) || !missing(ctype))
             warning("type argument ignored")
@@ -55,7 +61,7 @@ function(formula, newdata, se.fit=FALSE, conf.int=.95,
     temp <- attr(Terms, 'specials')$strata 
     has.strata <- !is.null(temp)
     if (has.strata) {
-        strata <- object$strata
+        # there is a particular type of strata term I can't handle, avoid it
         stangle = untangle.specials(Terms, "strata")  #used later
         # Toss out strata terms in tfac before doing the test 1 line below, as
         #  strata end up in the model with age:strat(grp) terms or *strata() 
@@ -76,6 +82,9 @@ function(formula, newdata, se.fit=FALSE, conf.int=.95,
     offset <- model.offset(mf)
     if (is.null(offset)) offset.mean <- 0
     else {
+        # I have never used offset in a multistate model, so any code
+        #  is speculative
+        warning("survfit for a multistate model with offset is untested")
         if (is.null(weights)) offset.mean <- mean(offset)
         else offset.mean <- sum(offset * (weights/sum(weights)))
     }
@@ -85,7 +94,7 @@ function(formula, newdata, se.fit=FALSE, conf.int=.95,
         Y <- model.response(mf)
         if (is.null(object$timefix) || object$timefix) Y <- aeqSurv(Y)
     }
-    if (nrow(Y) != object$n[1]) 
+    if (nrow(X) != object$n[1]) 
         stop("Failed to reconstruct the original data set")
  
     istate <- model.extract(mf, "istate")
@@ -94,10 +103,8 @@ function(formula, newdata, se.fit=FALSE, conf.int=.95,
     else position <- NULL
 
     if (has.strata) {
-        if (length(strata)==0) {
-            if (length(stangle$vars) ==1) strata <- mf[[stangle$vars]]
-            else strata <- strata(mf[, stangle$vars], shortlabel=TRUE)
-        }
+        if (length(stangle$vars) ==1) strata <- mf[[stangle$vars]]
+        else strata <- strata(mf[, stangle$vars], shortlabel=TRUE)
     } else strata <- NULL
 
     #deal with start time, by throwing out observations that end before then
@@ -118,7 +125,7 @@ function(formula, newdata, se.fit=FALSE, conf.int=.95,
         }
     }
     
-    # Rebuild istate using the survcheck routine, as a double check
+    # Rebuild istate using the survcheck routine, and double check
     # that the data set hasn't been modified
     mcheck <- survcheck2(Y, oldid, istate)
     transitions <- mcheck$transitions
@@ -129,7 +136,7 @@ function(formula, newdata, se.fit=FALSE, conf.int=.95,
     nstate <- length(states)
 
     #
-    # Build the X matrix for the prototype subject(s)
+    # Build the X matrix for the prototype subject(s), i.e. from newdata
     #
     if (missing(newdata)) {
         stop("a newdata argument is required for multistate model predictions")
@@ -151,12 +158,13 @@ function(formula, newdata, se.fit=FALSE, conf.int=.95,
 
     # Now we have a valid newdata --- almost.  If there are shared
     #  hazards, then X variables moved to the Zgamma term may have been omitted
-    #  from newdata by the user (the values in newdata won't be used), but
-    #  the model.frame and model.matrix routines will be unhappy without it.
+    #  from newdata by the user (if they were not, the values won't be used), 
+    #  but the model.frame and model.matrix routines will be unhappy without it.
     # However, it turns out to be tricky to create a sensible covariate when you
     #  have the terms and model frame, but not the original data: imagine
-    #  ns(df=5, x=zed).  The code below works for simple names or factors, 
-    #  anything else the user will need to put in their own dummy.
+    #  ns(df=5, x=zed).  The code below works for simple names or factors,
+    #  all.vars() even works for the ns example above, but not if the df arg
+    #  were also a variable name.  Users may still need to put in a dummy.
     if (!is.null(object$share)) {
         # Zindex = which rows of cmap = cols of final X, are "Z" variables?
         Zindex <- which(object$share$vtype ==2)
@@ -186,6 +194,8 @@ function(formula, newdata, se.fit=FALSE, conf.int=.95,
     }
 
     if (has.strata) {
+        # did the user include the strata in their newdata data set?
+        #  if not, remove that from Terms2, or else model.frame will squawk
         found.strata <- TRUE
         tempenv <- new.env(, parent=emptyenv())
         assign("strata", function(..., na.group, shortlabel, sep)
@@ -223,6 +233,13 @@ function(formula, newdata, se.fit=FALSE, conf.int=.95,
     if (length(offset2)==0 ) offset2 <- 0
 
     if (has.strata && found.strata) { #pull them off
+        # If the user included strata in newdata, often the intention is to
+        #   get fewer curves.  With covariate x1 and strata of group= A/B/C,
+        #   a 2 row newdata will normally generate a pstate object with
+        #   strata, data, and state as dimensions = 6 curves
+        # If that newdata were cbind(x1=c(2,4), group=c('A','C')) they should
+        #   get only 2 curves.  But first we need to check that the data
+        #   given to us is valid.
         temp <- untangle.specials(Terms2, 'strata')
         strata2 <- strata(mf2[temp$vars], shortlabel=TRUE)
         strata2 <- factor(strata2, levels=levels(strata))
@@ -234,6 +251,8 @@ function(formula, newdata, se.fit=FALSE, conf.int=.95,
     }
     else strata2 <- factor(rep(0, nrow(mf2)))
 
+    # the next 2 lines are "maybe use someday".  Offsets in multistate coxph
+    #  have not been worked out
     offset2 <- model.offset(mf2)
     if (length(offset2)==0 ) offset2 <- 0
 
@@ -253,21 +272,26 @@ function(formula, newdata, se.fit=FALSE, conf.int=.95,
     # if the user did not provide p0, survfitAJ fills one in for us
     #  if there are strata it wll be a matrix, one row per stratum
     p0 <- cifit$p0
-    if (is.null(cifit$strata)) cifit.index <- 1:length(cifit$time)
-    else cifit.index <- rep(1:length(cifit$strata), cifit$strata)
 
-    # Create matrices for the final cumhaz and pstate
-    ntime <- length(cifit$time)
-    ndata <- nrow(x2)
-    baseline <- object$smap[1,]
-    nhaz <- length(baseline)
-    cumhaz <- array(0, dim=c(ntime, ndata, nhaz), 
-                dimnames= list(NULL, NULL, names(baseline)))
-    pstate <- array(0, dim=c(ntime, ndata, nstate),
-                    dimnames= list(NULL, NULL, states))
+    # With shared baselines it is possible for the coxph model to
+    # have transitions that are not in cifit. If so, add zero cols to 
+    # cifit$n.transition, so that it will match the cumhaz generated
+    # by this routine, further below
+    cmap <- object$cmap
+    if (ncol(cmap) > ncol(cifit$n.transition)) {
+        index <- match(colnames(cifit$n.transition), colnames(cmap))
+        temp <- matrix(0, nrow= length(cifit$time), ncol= ncol(cmap),
+                       dimnames = list(NULL, colnames(cmap)))
+        temp[,index] < cifit$n.transition
+        cifit$n.transition <- temp
+    }
 
-    from.state <- as.numeric(sub(":[0-9]*$", "", names(baseline)))
-    to.state   <- as.numeric(sub("^[0-9]*:", "", names(baseline)))
+    # Afill is a helper function that creates the A matrix given
+    #  a vector of hazards.  We set it to know which hazards are in
+    #  our model (from:to) to make fill-in painless
+    baseline <- object$smap[1,, drop=FALSE]
+    from.state <- as.numeric(sub(":[0-9]*$", "", colnames(baseline)))
+    to.state   <- as.numeric(sub("^[0-9]*:", "", colnames(baseline)))
     hindex <- cbind(from.state, to.state)
     Afill <- function(lambda, hindex, nstate) {
         # create the A matrix from a set of hazards
@@ -283,70 +307,56 @@ function(formula, newdata, se.fit=FALSE, conf.int=.95,
     temp$nstate <- nstate
     formals(Afill) <- temp
 
-    # If there are shared strata, create contraction and expansion matrices.
-    #  1. Say that hazard values 1:4 are found in shared strata 1 (the
-    #    hazard and share vectors of xstack).  We need to sum the events
-    #    (numerator of the shared hazard) and the at risk totals (denominator)
-    #    for hazard 1-4.  The denomominator sums are scaled by 
-    #    object$share$scale, numerator a simple sum.
-    #  2.This single shared estimates are then expanded out to 4 values,
-    #    each scaled by object$share$scale.
-    # For each row of newdata
-    #   1. Update the X matrix, so that each column is recentered at this
-    #   row of newdata, i.e., the curves for a subject with covariate x2[i,]
-    #   2. Use stacker to create the expanded X and Y
-    #   3. eta= exp(Xbeta) is computed with "gamma" coefs of 0
-    #   4. Iterate over time (within strata if present)
-    #     a. compute dN(jk,t) and the risk sum Y(jk,t) for each hazard jk at
-    #         this time, using both case weights and risk weights
-    #     b. collapse shared hazards to get lambda(t)
-    #     c. incement the cumulative hazard and the p(t)
-    #     d. if multiple strata, rezero temps at the start of each stratum
-    tempstrat <- as.integer(tempstrat)
-    beta <- object$coefficients
-    if (!is.null(object$share)) { # reset "gamma" coefs to 0
-        temp <- object$cmap[(object$share)$vtype==2,]
-        beta[unique(temp[temp>0])] <- 0
-    }              
-    for (idata in 1:ndata) {
-        tempX <- scale(X, center=x2[idata,], scale=FALSE)
-        xstack <- stacker(object$cmap, object$smap, as.integer(istate), tempX,
-                          Y, mf=mf, states=object$states, dropzero=FALSE)
-        X2 <- xstack$X
-        if (idata==1) {
-            if (any(duplicated(baseline))) {
-                # There are shared hazards, create a design matrix to 
-                #  collapse them
-                if (all(baseline == baseline[1])) 
-                    sharemat <- matrix(1, nrow=length(baseline), ncol=1)
-                else sharemat<- model.matrix(~factor(baseline) -1)
-            } else sharemat <- NULL
-        }                   
-        eta <- drop(X2 %*% beta)
-        if (is.null(strata)) {
-            kk <- xstack$rindex
-            mfit <- multihaz(xstack$Y, X2, position[kk], weights[kk], exp(eta),
-                             xstack$hazard, ctype=ctype, stype=stype, Afill, 
-                             p0 = p0, utime= cifit$time, nstate=nstate,
-                             sharemat, object$share$scale)
-            cumhaz[,idata,] <- mfit$cumhaz
-            pstate[,idata,] <- mfit$pstate
-        }
-        else {
-            for (tstrat in 1:nstrat) {
-                jj <- which(tempstrat[xstack$rindex] == tstrat) # rows of xstack
-                kk <- xstack$rindex[jj] # rows of data
-                mfit <- multihaz(xstack$Y[jj,,drop= FALSE], X2[jj,, drop=FALSE],
-                             position[kk], weights[kk], exp(eta[jj]), 
-                             xstack$hazard[jj], ctype=ctype, stype=stype, Afill,
-                             p0 = p0[tstrat,] , 
-                             utime= cifit$time[cifit.index== tstrat], nstate,
-                             sharemat, object$share$scale)
-                cumhaz[cifit.index==tstrat, idata,] <- mfit$cumhaz
-                pstate[cifit.index==tstrat, idata,] <- mfit$pstate
-            }
+    # Create the matrix of scale factors, one row per row of newdata,
+    #  one col per transition. 
+    if (is.null(object$share)) {
+        # no shared baselines, simple case, the predicted eta= X beta for each
+        scale <- x2 %*% coef(object, matrix=TRUE)  
+    } else {
+        # the gamma variables are special. Don't include them in eta, then
+        #   add in the zgamma offset
+        k <- which(object$share$vtype==2)
+        scale <- x2[, -k, drop=FALSE] %*% (coef(object, matrix=TRUE))[-k,]
+        scale <- scale + rep(object$share$zgamma, each= nrow(scale))
+    }
+        
+    ndata <- nrow(x2)  # number of curves to generate
+ 
+   # The rest of the code is done once per stratum (if there are strata)
+    iistate <- match(istate, states) # change to numeric
+    if (is.null(cifit$strata)) {
+        # no strata (we could check lots of other variables BTW)
+        mfit <- multihaz(Y, X,  position, weights, iistate, ctype, stype,
+                         Afill, p0, cifit$time, cmap, baseline, states,
+                         object$coefficients, scale)
+        cumhaz <- mfit$cumhaz
+        pstate <- mfit$pstate
+    } else {
+        # create the overall cumhaz and pstate matrices, then fill in the
+        # necessary bits
+        cumhaz <- array(0, dim=c(length(cifit$time), ndata, ncol(cmap)))
+        pstate <- array(0, dim=c(length(cifit$time), ndata, nstate))
+        temp <- cifit$strata
+        # a list, first element = rows of cifit for strata1, etc
+        cirow <- split(seq(along=cifit$time), rep(1:length(temp), temp))
+        istrat <- as.integer(strata)  
+        nstrat <- max(istrat)
+        for (ii in unique(istrat)) {
+            # if p0 was created by survfitAJ it will be a matrix with one
+            #  row per strata, otherwise a vector
+            if (is.matrix(p0)) p00 <- p0[ii,] else p00 <- p0
+            i1 <- which(istrat== ii)
+            i2 <- cirow[[ii]]
+            mfit <- multihaz(Y[i1,, drop=FALSE], X[i1,,drop=FALSE], 
+                             position[i1], weights[i1], iistate[i1],
+                             ctype, stype, Afill, p00, cifit$time[i2], 
+                             cmap, baseline, states, object$coefficients, scale)
+            cumhaz[i2,,] <- mfit$cumhaz
+            pstate[i2,,] <- mfit$pstate
         }
     }
+    dimnames(cumhaz) <- list(NULL, NULL, colnames(cmap))
+    dimnames(pstate) <- list(NULL, NULL, states)
     cifit$cumhaz <- cumhaz
     cifit$pstate <- pstate
     cifit$newdata <- newdata
@@ -356,27 +366,47 @@ function(formula, newdata, se.fit=FALSE, conf.int=.95,
     cifit
 }
 
-# Compute the cumulative hazard and probability in state functions 
-#  This can only handle one external strata at a time, but we expect 
-#  external strata to be rare in multistate models
-multihaz <- function(y, x, position, weight, risk, transition, ctype, stype, 
-                     Afill, p0, utime, nstate,
-                     sharemat, shscale) {
+# Next, multihaz, which does the real work. It can only do one stratum at
+#  a time (strata from strata() statements
+#
+# The hazard for a given newdata row, time point $t$ and hazard j will be 
+#   essentially exp(eta_zj)/ [sum_i Y_i(t) exp(eta_ij)], where eta_zj is
+#   the linear predictor for row z of the new data and hazard j, and the
+#   denominator is a similar sum over the original data.
+# We want to avoid blowing up exp(eta) if there were large X values, so
+#   in survfit.coxph I subtract the covariate vector of the newdata row
+#   from the X matrix before forming the denominator; works great.
+# But for multistate with shared hazards that trick doesn't work. To get the
+#   right denominator for those, we want the return values from stacker,
+#   and will sum eta= Xbeta within its returned 'share' variable.
+multihaz <- function(y, x, position, weight, istate, ctype, stype, 
+                     Afill, p0, utime, cmap, baseline, states, beta, scale) {
+    # stacker can deal with strata, which it picks up from lines 2,3, etc
+    #  of smap, and uses mf to fetch data.  But we only feed it the first row
+    #  of smap, i.e., baseline
+    xstack <- stacker(cmap, baseline, istate, x, y, mf=NULL, states,
+                      type=1, allhaz=TRUE)
     ny <- ncol(y)
-    sort2 <- order(transition, y[,ny-1L]) -1L
+    sort2 <- order(xstack$share, xstack$Y[,ny-1]) -1L  #sort by event time
     ntime <- length(utime)
     storage.mode(weight) <- "double"  #failsafe
 
-    # this returns all of the counts we might desire.
+    eta <- xstack$X %*% beta
+    # subtracting the mean from all the eta values avoid crazy args to exp()
+    emean <- mean(eta, trim=.05)  # be a bit robust
+ 
+    # this returns all of the counts we might desire
+    ii <- xstack$rindex
     if (ny ==2) {
-        fit <- .Call(Ccoxsurv1, utime, y, weight, sort2, transition, x, risk)
+        fit <- .Call(Ccoxsurv1, utime, xstack$Y, weight[ii], sort2, 
+                     xstack$share, xstack$X, exp(eta- emean))
         cn <- fit$count  
         dim(cn) <- c(length(utime), fit$ntrans, 10) 
     }
     else {    
-        sort1 <- order(transition, y[,1]) -1L
-        fit <- .Call(Ccoxsurv2, utime, y, weight, sort1, sort2, position, 
-                        transition, x, risk)
+        sort1 <- order(xstack$share, xstack$Y[,1]) -1L
+        fit <- .Call(Ccoxsurv2, utime, xstack$Y, weight[ii], sort1, sort2, 
+                     position[ii], xstack$share, xstack$X, exp(eta-emean))
         cn <- fit$count  
         dim(cn) <- c(length(utime), fit$ntrans, 12) 
     }
@@ -385,44 +415,42 @@ multihaz <- function(y, x, position, weight, risk, transition, ctype, stype,
     #  no allocArray macro.  So we first reset the dimensions.
     # The first dimension is time
     # Second is the transition
-    # Third is the count type: 1-3 = at risk (unweighted, with case weights,
-    #  with casewt * risk wt), 4-6 = events (unweighted, case wt, risk), 
-    #  7-8 = censored, 9-10 = Efron, 11-12= unused
+    # Third is the count type: 1-3 = at risk (unweighted, case weight,
+    #   casewt * risk wt), 4-6 = events (unweighted, case wt, risk), 
+    #  7-8 = censored, 9-10 = Efron, 11-12= see C code
 
     # We will use events/(at risk) = cn[,,5]/cn[,,3] a few lines below; but
-    #  avoid 0/0. (All implmentations plug in hazard=0 when there is no one
-    #  at risk).
-    if (is.null(sharemat)) {
-        zero <- (cn[,,5] ==0)
-        if (ctype==1) hazard <- ifelse(zero, 0, cn[,,5]/cn[,,3])
-        else          hazard <- ifelse(zero, 0, cn[,,5]/cn[,,9])
-    } else {
-        # there are shared hazards
-        nn <- cn[,,5] %*% sharemat  # numerator of shared hazards
-        if (is.null(shscale)) {
-            if (ctype==1) dd <- cn[,,3] %*% sharemat # denom sum
-            else          dd <- cn[,,9] %*% sharemat
-        } else {
-            if (ctype==1) dd <- cn[,,3] %*% (shscale*sharemat) #weighted denom
-            else          dd <- cn[,,9] %*% (shscale*sharemat)
-        }
-        shared <- ifelse(nn==0, 0, nn/dd) # the shared hazards
-        # Now expand back out to 1 col per hazard
-        if (is.null(shscale)) hazard <- shared %*% t(sharemat)
-        else hazard <- shared %*% t(shscale*sharemat)
-    }
+    #  avoid 0/0. (Assume hazard=0 when there is no one at risk)
+    zero <- (cn[,,5] ==0)
+    if (ctype==1) basehaz <- ifelse(zero, 0, cn[,,5]/cn[,,3])
+    else          basehaz <- ifelse(zero, 0, cn[,,5]/cn[,,9])
+    #edge case, we want to drop the third dimension but not the second if
+    #  there happens to be only 1 shared transition (fit2 in tests/mstrata.R)
+    if (fit$ntrans==1) basehaz <- matrix(basehaz, ncol=1) 
 
-    cumhaz <- apply(hazard, 2, cumsum)
-    pstate <- matrix(0, length(utime), nstate)
-    phat <- p0
-    for (i in 1:length(utime)) {
-        if (all(hazard[i,] ==0)) pstate[i,] <- phat
-        else {
-            amat <- Afill(hazard[i,])
-            if (stype==1) phat <- phat %*% (diag(nstate) + amat)
-            else phat <- phat %*% survexpm(amat)
-            pstate[i,] <- phat
+    ndata <- nrow(scale)
+    nstate <- length(states)
+    cumhaz <- array(0, dim=c(length(utime), ndata, ncol(cmap)))
+    pstate <- array(0, dim=c(length(utime), ndata, nstate))
+
+    # if there are shared hazards then basehaz has 1 col per unique value in
+    #  the baseline vector, but hazard will have one col per transition
+    # iterate over the rows of share
+    for (k in 1:ndata) {
+        temp <- exp(scale[k,] - emean)
+        hazard <- basehaz[,baseline] * rep(temp, each=nrow(basehaz))
+        cumhaz[, k, ] <- apply(hazard, 2, cumsum)
+
+        phat <- p0
+        for (i in 1:length(utime)) {
+            if (all(hazard[i,] ==0)) pstate[i, k,] <- phat
+            else {
+                amat <- Afill(hazard[i,])
+                if (stype==1) phat <- phat %*% (diag(nstate) + amat)
+                else phat <- phat %*% survexpm(amat)
+                pstate[i, k,] <- phat
+            }
         }
     }
-    list(cumhaz = cumhaz, pstate=pstate, ntran= cn[,,3])
+    list(cumhaz = cumhaz, pstate=pstate)
 }

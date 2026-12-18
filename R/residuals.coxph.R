@@ -155,7 +155,7 @@ residuals.coxph <-  function(object,
                            as.integer(method=='efron'), 
                            sort1 -1L)
         }
-        
+
 	if (nvar >1) {
 	    rr <- matrix(0, n, nvar)
 	    rr[ord,] <- resid
@@ -178,7 +178,6 @@ residuals.coxph <-  function(object,
     # Multiply up by case weights (which will be 1 for unweighted)
     #
     if (weighted) rr <- rr * weights
-    
     #Expand out the missing values in the result
     if (!is.null(omit)) {
 	rr <- naresid(omit, rr)

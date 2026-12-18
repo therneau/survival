@@ -5,7 +5,12 @@
     \item Repair issues reported in pull request 266, the logse
     component of a survfit object was not always correct. (Their code
     changes were correct, but survfit.object.Rd file needed further
-    updates, and the NEWS update targeted at 3.8.13.)
+    updates, and the NEWS update retargeted to 3.8.14.)
+    \item Address git issue 365
+    \item Significant changes to survfit.coxphms to deal properly with
+    multistate coxph models that have shared baseline hazards. This
+    affected another dozen routines. The "Shared coefficients and shared
+    baselines" vignette examples that guided the changes.
 }}
 \section{Changes in version 3.8.13}{
   \itemize{

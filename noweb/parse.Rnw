@@ -1,4 +1,4 @@
-\subsection{Parsing the covariates list}
+\section{Parsing the covariates list}
 For a multi-state Cox model we allow a list of formulas to take the place
 of the \code{formula} argument.
 The first element of the list is the default formula, later elements
@@ -80,7 +80,7 @@ rightslash <- function(x) {
 }
 @ 
 
-There are 4 possble options of common, shared, and init. 
+There are 3 possble options of common, shared, and init. 
 The first 2 appear just as words, the last should have a set of
 values attached which become the \code{ival} vector.
 There will, of course, one day be a user with a variable named \code{common}
@@ -103,7 +103,7 @@ parse_rightside <- function(rhs) {
             temp[[2]] <- opt[[2]]
             optterms <- terms(temp)
             ff <- rownames(attr(optterms, "factors"))
-            index <- match(ff, c("common", "shared", "init"))
+            index <- match(ff, c("common", "shared", "init", "allhaz"))
             if (any(is.na(index)))
                 stop("option not recognized in a covariates formula: ",
                      paste(ff[is.na(index)], collapse=", "))
@@ -418,7 +418,9 @@ for (i in 1:length(covar1$rhs)) {
         }
     }
 
-    # Deal with the shared argument, using - for a separate coef
+    # Deal with the shared argument, using a negative integer in tmap
+    #  to mark such a 'constructed by the code' shared coef
+    # It will later get a special name "ph(a:b)" to distinguish such
     if (rhs$shared && npair>1) {
         j <- dmap[1, state1[1], state2[1]]
         for (k in 2:npair) 
@@ -484,14 +486,17 @@ indx2 <- match(colnames(t2), states)
 # to including a *lot* of state combinations that are improbable or impossible.
 # So we no longer extend the state space.
 #  Added back in on 6/2026
-temp <- matrix(tmap[1,indx1,indx2], nrow=nrow(t2))
-for (i in unique(temp)) {
-    if (sum(temp==i) > 1) { #shared hazard
-        j <- cbind(row(temp)[temp==i], col(temp)[temp==i])
-        t2[j] <- sum(t2[j])  # credit all with all the events
+#  Changed to the "allhaz" modifier 11/2026, if the option is present 
+#  then extend the space
+if (FALSE) {
+    temp <- matrix(tmap[1,indx1,indx2], nrow=nrow(t2))
+    for (i in unique(temp)) {
+        if (sum(temp==i) > 1) { #shared hazard
+            j <- cbind(row(temp)[temp==i], col(temp)[temp==i])
+            t2[j] <- sum(t2[j])  # credit all with all the events
+        }
     }
 }
-
 tmap2 <- matrix(0L, nrow= 1+nterm, ncol= sum(t2>0))
 trow <- row(t2)[t2>0]
 tcol <- col(t2)[t2>0]

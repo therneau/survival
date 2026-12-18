@@ -3,8 +3,7 @@
 \title{Create survival curves}
 \description{
 This function creates survival curves from either a formula (e.g. the 
-Kaplan-Meier), a previously fitted Cox model, or a previously fitted
-accelerated failure time model.
+Kaplan-Meier), or a previously fitted Cox model.
 }
 \usage{
 survfit(formula, ...)

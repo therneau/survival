@@ -21,7 +21,6 @@ predict.coxphms <- function(object, newdata,
         else X <- model.matrix(object, data=newdata)
         if (reference=="sample") X <- X- rep(object$means, each=nrow(X))
         else if (reference=="strata") stop ("strata reference unfinished")
-        
         eta <- X %*% beta 
         if (type=="lp") return(eta) else return(exp(eta))
     }       
