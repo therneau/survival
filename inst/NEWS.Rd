@@ -1,5 +1,11 @@
 \name{NEWS}
 \title{NEWS file for the survival package}
+\section{Changes in version 3.8.15}{
+  \itemize{
+    \item Correct Student-t response and deviance residuals from
+     \code{survreg()} for exact and interval-censored observations
+     (github issue 360).
+}}
 \section{Changes in version 3.8.14}{
   \itemize{
     \item Repair issues reported in pull request 266, the logse
