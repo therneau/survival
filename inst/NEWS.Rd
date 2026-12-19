@@ -5,6 +5,7 @@
     \item Correct Student-t response and deviance residuals from
      \code{survreg()} for exact and interval-censored observations
      (github issue 360).
+    \item Add the addtional test in test/prednew.R, from github PR 367
 }}
 \section{Changes in version 3.8.14}{
   \itemize{
