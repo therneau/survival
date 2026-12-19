@@ -6,8 +6,12 @@
     \code{survreg()} for exact and interval-censored observations
     (github issue 360).
     \item Add the addtional test in test/prednew.R, from github PR 367
-    \item Add fix to coxfit5.c from PR363, also add their tests but
-    change the stopifnot calls to simple print of TRUE/FALSE
+    \item Add fix to coxfit5.c from PR 363, also add their tests
+    \item Implement the fix to tmerge.c in git PR 280, while adding a
+    longer comment into the code.
+    \item Update ridge(x) such that if x is a factor, it remains a
+    factor.  (PR 118). Add the all.levels option and update the help file.
+
 }}
 \section{Changes in version 3.8.14}{
   \itemize{
