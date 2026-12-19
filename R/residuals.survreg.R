@@ -126,12 +126,12 @@ residuals.survreg <- function(object, type=c('response', 'deviance',
                                   ((status==3) * (dmat2[,3]*dmat2[,4] - dtemp))) 
 
         ds  <- ifelse(status<3, dg * sigma * z,
-                                tdenom*(z2*dmat2[,3] - z*dmat[,3]))
+                                tdenom*(z*dmat[,3] - z2*dmat2[,3]))
         dds <- ifelse(status<3, ddg* (sigma*z)^2,
                                 tdenom*(z2*z2*dmat2[,3]*dmat2[,4] -
                                         z * z*dmat[,3] * dmat[,4]))
         dsg <- ifelse(status<3, ddg* sigma*z,
-                      tdenom *(z2*dmat2[,3]*dmat2[,4] - z*dtemp))
+                      (tdenom/sigma) * (z2*dmat2[,3]*dmat2[,4] - z*dtemp))
         deriv <- cbind(g, dg, ddg=ddg- dg^2, 
                        ds = ifelse(status==1, ds-1, ds), 
                        dds=dds - ds*(1+ds), 

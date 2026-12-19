@@ -77,3 +77,13 @@ ij2 <- rowsum(ijack* bladder2$wt, bladder2$id)
 aeq(db1, ij2, tolerance= 10* eps)
 
 aeq(vcov(fit1), crossprod(db1))
+
+# The summed score and information from residuals should match the fit.
+# Include exact, left, right and interval-censored observations.
+lower <- c(1, 2, 3, 4, 5, 8, NA, 10)
+upper <- c(2, 2, 7, 5, NA, 9, 3, 10)
+ifit <- survreg(Surv(lower, upper, type="interval2") ~ 1, dist="gaussian")
+deriv <- residuals(ifit, type="matrix")
+stopifnot(max(abs(colSums(deriv[,c("dg", "ds")]))) < 1e-5)
+stopifnot(isTRUE(all.equal(-colSums(deriv[,c("ddg", "dsg", "dds")]),
+                           solve(vcov(ifit))[c(1, 2, 4)], check.attributes=FALSE)))
