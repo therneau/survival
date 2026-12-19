@@ -3,9 +3,11 @@
 \section{Changes in version 3.8.15}{
   \itemize{
     \item Correct Student-t response and deviance residuals from
-     \code{survreg()} for exact and interval-censored observations
-     (github issue 360).
+    \code{survreg()} for exact and interval-censored observations
+    (github issue 360).
     \item Add the addtional test in test/prednew.R, from github PR 367
+    \item Add fix to coxfit5.c from PR363, also add their tests but
+    change the stopifnot calls to simple print of TRUE/FALSE
 }}
 \section{Changes in version 3.8.14}{
   \itemize{
