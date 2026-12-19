@@ -71,3 +71,14 @@ p1 <- predict(myfit, type='terms', se=T)
 p2 <- predict(myfit2, type='terms', se=T)
 aeq(p1$fit, p2$fit)
 aeq(p1$se.fit, p2$se.fit)
+
+# With an offset, newdata= the original data should give the original result
+#  (Breslow, since the Efron residuals treat tied deaths specially)
+odata <- na.omit(lung[, c("time", "status", "age", "sex")])
+odata$off <- (odata$age - 60)/25
+ofit <- coxph(Surv(time, status) ~ sex + offset(off), odata, ties="breslow")
+p1 <- predict(ofit, type="expected", se.fit=TRUE)
+p2 <- predict(ofit, newdata=odata, type="expected", se.fit=TRUE)
+all.equal(p1, p2, check.attributes=FALSE)
+all.equal(predict(ofit, type="survival"),
+          predict(ofit, newdata=odata, type="survival"), check.attributes=FALSE)
