@@ -58,6 +58,10 @@ test3 <- finegray(Surv(time, status) ~ .+ strata(group), fdata2)
 vtemp <- c("fgstart", "fgstop", "fgstatus", "fgwt")
 all.equal(test3[1:19, vtemp], test1[,vtemp])
 all.equal(test3[20:38, vtemp], test2[,vtemp], check.attributes=FALSE)
+# Observation weights are specific to each stratum, including expanded rows.
+test4 <- finegray(Surv(time, status) ~ . + strata(group), fdata2,
+                  weights=group)
+all.equal(test4$fgwt, c(test1$fgwt, 2 * test2$fgwt))
 
 #
 # Test data set 2: use the larger MGUS data set
