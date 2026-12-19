@@ -38,3 +38,18 @@ aeq(s4$surv[s4$n.enter ==0], s1$surv)
 aeq(s4$surv, s5$surv)
 aeq(s4$surv, s6$pstate[,1])
 
+# Multiple starting states and multiple curves: the standard errors should not
+#  depend on the order of the data, and should agree with separate fits
+mdata <- data.frame(id=1:12, grp= rep(1:2, 6), time= c(5,3,8,6,2,9,4,7,10,1,11,12),
+                    istate= factor(c(1,1,1,2,2,1,1,2,1,2,2,1), 1:2, c("a", "b")),
+                    event= factor(c(1,0,1,1,0,1,1,1,0,1,1,0), 0:1,
+                                  c("censor", "death")),
+                    wt= c(1,2,1,3,2,1,1,2,3,1,2,1))
+m1 <- survfit(Surv(time, event) ~ grp, mdata, id=id, istate=istate, weights=wt)
+m2 <- survfit(Surv(time, event) ~ grp, mdata[order(mdata$grp),], id=id,
+              istate=istate, weights=wt)
+m3 <- survfit(Surv(time, event) ~ 1, mdata, id=id, istate=istate, weights=wt,
+              subset=(grp==1))
+aeq(m1$std.err, m2$std.err)
+aeq(m1$std.auc, m2$std.auc)
+aeq(m1[1,]$std.err, m3$std.err)

@@ -320,10 +320,10 @@ survfitAJ <- function(X, Y, weights, id, cluster, robust, istate,
                 # To deal properly with clustering and case weights, first
                 #  get the per obs influence, then weight it, then collapse
                 # The C code returns clustered weighted influence
-                utemp <- matrix(0, length(indx), nstate)
+                utemp <- matrix(0, sum(indx2), nstate)
                 for (j in 1:nstate) {
-                    temp <- ifelse(istate[indx]==states[j], 1, 0)- p00[j]
-                    utemp[,j] <- ifelse(atrisk[indx], weights[indx]*temp,0)/ wtsum
+                    temp <- ifelse(istate[indx2]==states[j], 1, 0)- p00[j]
+                    utemp[,j] <- ifelse(atrisk[indx2], weights[indx2]*temp,0)/ wtsum
                 }   
                 U0 <- rowsum(utemp, c2[indx2]) # collapse
                 sd0 <- sqrt(colSums(U0^2))
