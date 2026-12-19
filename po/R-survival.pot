@@ -1,0 +1,2231 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: survival 3.8-14\n"
+"POT-Creation-Date: 2026-12-18 18:13\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Must have a time argument"
+msgstr ""
+
+msgid "Time variable is not numeric"
+msgstr ""
+
+msgid "type= 'mstate' is deprecated, use a factor variable as status"
+msgstr ""
+
+msgid "No time variable!"
+msgstr ""
+
+msgid "Wrong number of args for this type of survival data"
+msgstr ""
+
+msgid "Time and status are different lengths"
+msgstr ""
+
+msgid "Invalid status value, converted to NA"
+msgstr ""
+
+msgid "Invalid status value, must be logical or numeric"
+msgstr ""
+
+msgid "Start and stop are different lengths"
+msgstr ""
+
+msgid "Start and event are different lengths"
+msgstr ""
+
+msgid "Start time is not numeric"
+msgstr ""
+
+msgid "Stop time is not numeric"
+msgstr ""
+
+msgid "Stop time must be > start time, NA created"
+msgstr ""
+
+msgid "Invalid status value"
+msgstr ""
+
+msgid "Time2 must be numeric"
+msgstr ""
+
+msgid "time and time2 are different lengths"
+msgstr ""
+
+msgid "Invalid interval: start > stop, NA created"
+msgstr ""
+
+msgid "Status must be 0, 1, 2 or 3; converted to NA"
+msgstr ""
+
+msgid "each state must have a non-blank name"
+msgstr ""
+
+msgid "Invalid operation on a survival time"
+msgstr ""
+
+msgid "not defined for a Surv object"
+msgstr ""
+
+msgid "method not defined for a Surv object"
+msgstr ""
+
+msgid "all elements must be of class Surv"
+msgstr ""
+
+msgid "all elements must be of the same Surv type"
+msgstr ""
+
+msgid "all elements must have the same list of states"
+msgstr ""
+
+msgid "invalid operation on a survival time"
+msgstr ""
+
+msgid "a mean method has not been defined for Surv objects"
+msgstr ""
+
+msgid "missing values and NaN's not allowed if 'na.rm' is FALSE"
+msgstr ""
+
+msgid "quantile method not defined for multiple-endpoint Surv objects"
+msgstr ""
+
+msgid "must have a time argument"
+msgstr ""
+
+msgid "invalid value for repeated option"
+msgstr ""
+
+msgid "must have an event argument"
+msgstr ""
+
+msgid "Time and event are different lengths"
+msgstr ""
+
+msgid "invalid status"
+msgstr ""
+
+msgid "method not defined for a Surv2 object"
+msgstr ""
+
+msgid "not defined for a Surv2 object"
+msgstr ""
+
+msgid "all elements must be of class Surv2"
+msgstr ""
+
+msgid "a mean method has not been defined for Surv2 objects"
+msgstr ""
+
+msgid "median method has not been defined for Surv2 objects"
+msgstr ""
+
+msgid "quantile method not defined for Surv2 objects"
+msgstr ""
+
+msgid "a formula argument is required"
+msgstr ""
+
+msgid "a formula cannot have multiple cluster terms"
+msgstr ""
+
+msgid "cluster() cannot be in an interaction"
+msgstr ""
+
+msgid "formula must have a Surv response"
+msgstr ""
+
+msgid "cluster appears both in a formula and as an argument, formula term ignored"
+msgstr ""
+
+msgid "A formula argument is required"
+msgstr ""
+
+msgid "Response must be a survival object"
+msgstr ""
+
+msgid "Strata terms not allowed"
+msgstr ""
+
+msgid "Aalen model doesn't support \""
+msgstr ""
+
+msgid "\" survival data"
+msgstr ""
+
+msgid "The threshold 'nmin' is too high, no model can be fit"
+msgstr ""
+
+msgid "Must be an aareg object"
+msgstr ""
+
+msgid "Subsripting impossible, coefficient component not a matrix"
+msgstr ""
+
+msgid "Invalid taper vector"
+msgstr ""
+
+msgid "invalid value for tolerance"
+msgstr ""
+
+msgid "argument is not a Surv object"
+msgstr ""
+
+msgid "aeqSurv exception, an interval has effective length 0"
+msgstr ""
+
+msgid "Invalid formula for cox fitting function"
+msgstr ""
+
+msgid "Case weights are not supported for the exact method"
+msgstr ""
+
+msgid "Cannot handle a null model + exact calculation (yet)"
+msgstr ""
+
+msgid "Wrong length for inital values"
+msgstr ""
+
+msgid "Ran out of iterations and did not converge"
+msgstr ""
+
+msgid "Loglik converged before variable"
+msgstr ""
+
+msgid ","
+msgstr ""
+
+msgid "; beta may be infinite."
+msgstr ""
+
+msgid "x must be a survfit object"
+msgstr ""
+
+msgid "survfit object does not have a 'data' margin"
+msgstr ""
+
+msgid "arguments must have the same length"
+msgstr ""
+
+msgid "FUN must return a single value summary"
+msgstr ""
+
+msgid "Can't fit a Cox model with 0 failures"
+msgstr ""
+
+msgid "Invalid weights, must be >0"
+msgstr ""
+
+msgid "routine failed due to numeric overflow."
+msgstr ""
+
+msgid "This should never happen.  Please contact the author."
+msgstr ""
+
+msgid "argument must be a cox model"
+msgstr ""
+
+msgid "The following arguments to anova.coxph(..)"
+msgstr ""
+
+msgid "are invalid and dropped:"
+msgstr ""
+
+msgid "a coxme model was found and library coxme is not loaded"
+msgstr ""
+
+msgid "Can't do anova tables with robust variances"
+msgstr ""
+
+msgid "anova method not yet available for multi-state coxph fits"
+msgstr ""
+
+msgid "All arguments must be Cox models"
+msgstr ""
+
+msgid "anova command does not handle frailty terms"
+msgstr ""
+
+msgid "First argument must be a list"
+msgstr ""
+
+msgid "all models must have the same ties option"
+msgstr ""
+
+msgid "Models with response"
+msgstr ""
+
+msgid "removed because response differs from"
+msgstr ""
+
+msgid "model 1"
+msgstr ""
+
+msgid "models were not all fit to the same size of dataset"
+msgstr ""
+
+msgid "models do not have the same strata"
+msgstr ""
+
+msgid "argument must be the fit of a multistate hazard  model"
+msgstr ""
+
+msgid "The following arguments to anova.coxphms(..)"
+msgstr ""
+
+msgid "All arguments must be multistate hazard models"
+msgstr ""
+
+msgid "anova not yet available for multistate"
+msgstr ""
+
+msgid "must have more than one model"
+msgstr ""
+
+msgid "at least one model is missing the n, n.id, or nevent element"
+msgstr ""
+
+msgid "models were not all fit to the same dataset"
+msgstr ""
+
+msgid "not all models have the same structure of baseline hazards"
+msgstr ""
+
+msgid "models must be in increasing order of complexity"
+msgstr ""
+
+msgid "model"
+msgstr ""
+
+msgid "contains variables not in model"
+msgstr ""
+
+msgid "all models must have the same response"
+msgstr ""
+
+msgid "Some fit objects deleted because response differs from the first model"
+msgstr ""
+
+msgid "The first model has a different response from the rest"
+msgstr ""
+
+msgid "need terms object"
+msgstr ""
+
+msgid "argument is not really a model matrix"
+msgstr ""
+
+msgid "terms argument is not a terms object"
+msgstr ""
+
+msgid "the basehaz function is not implemented for multi-state models"
+msgstr ""
+
+msgid "must be a coxph object"
+msgstr ""
+
+msgid "fit must be a coxph object"
+msgstr ""
+
+msgid "response must be a Surv object"
+msgstr ""
+
+msgid "response must be right censored"
+msgstr ""
+
+msgid "invalid value for timefix option"
+msgstr ""
+
+msgid "weights must be numeric"
+msgstr ""
+
+msgid "weights must be finite"
+msgstr ""
+
+msgid "weights must be non-negative"
+msgstr ""
+
+msgid "id is required for start-stop data"
+msgstr ""
+
+msgid "one or more flags are >0 in survcheck"
+msgstr ""
+
+msgid "delayed entry is not yet implemented"
+msgstr ""
+
+msgid "Multiple records per id not allowed"
+msgstr ""
+
+msgid "Permissible values for subcohort indicator are 0/1 or TRUE/FALSE"
+msgstr ""
+
+msgid "Number of records greater than cohort size"
+msgstr ""
+
+msgid "`robust' not implemented for stratified analysis."
+msgstr ""
+
+msgid "method ("
+msgstr ""
+
+msgid ") requires 'stratum'"
+msgstr ""
+
+msgid "cohort.size and stratum do not match"
+msgstr ""
+
+msgid "stratum levels and names(cohort.size) do not agree"
+msgstr ""
+
+msgid "`robust' ignored for  method ("
+msgstr ""
+
+msgid ")"
+msgstr ""
+
+msgid "'stratum' ignored for method ("
+msgstr ""
+
+msgid "cohort size must be a scalar for unstratified analysis"
+msgstr ""
+
+msgid "Population smaller than sample in some strata"
+msgstr ""
+
+msgid "Cox model doesn't support \""
+msgstr ""
+
+msgid "censored observations not in subcohort"
+msgstr ""
+
+msgid "Invalid method"
+msgstr ""
+
+msgid "robust variance plus the exact method is not supported"
+msgstr ""
+
+msgid "weights ignored: not possible for the exact method"
+msgstr ""
+
+msgid "predicted survival curves are not defined for a clogit model"
+msgstr ""
+
+msgid "No (non-missing) observations"
+msgstr ""
+
+msgid "timewt option not supported for (time1, time2) data"
+msgstr ""
+
+msgid "left hand side of the formula must be a numeric vector,\n survival object, or an orderable factor"
+msgstr ""
+
+msgid "Offset terms not allowed"
+msgstr ""
+
+msgid "Cluster can not be used in an interaction"
+msgstr ""
+
+msgid "ymin must be a single number"
+msgstr ""
+
+msgid "ymax must be a single number"
+msgstr ""
+
+msgid "the reverse argument must be TRUE/FALSE"
+msgstr ""
+
+msgid "ymin must be numeric"
+msgstr ""
+
+msgid "ymax must be numeric"
+msgstr ""
+
+msgid "x and y are not the same length"
+msgstr ""
+
+msgid "y and strata are not the same length"
+msgstr ""
+
+msgid "y and weights are not the same length"
+msgstr ""
+
+msgid "concordance not defined for a multi-state outcome"
+msgstr ""
+
+msgid "left or interval censored data is not supported"
+msgstr ""
+
+msgid "multiple state survival is not supported"
+msgstr ""
+
+msgid "keepstrata argument must be logical or numeric"
+msgstr ""
+
+msgid "program error, notify author"
+msgstr ""
+
+msgid "cannot yet handle models with tt terms"
+msgstr ""
+
+msgid "left hand side of the formula  must be a numeric vector or a survival object"
+msgstr ""
+
+msgid "newdata not allowed for tt() terms"
+msgstr ""
+
+msgid "argument is not an appropriate fit object"
+msgstr ""
+
+msgid "all models must have the same sample size"
+msgstr ""
+
+msgid "models do not have the same response vector"
+msgstr ""
+
+msgid "all models must have the same weight vector"
+msgstr ""
+
+msgid "models must have identical clustering"
+msgstr ""
+
+msgid "argument must be the result of a coxph or coxme fit"
+msgstr ""
+
+msgid "there are no score residuals for a Null model"
+msgstr ""
+
+msgid "function not defined for models with tt() terms"
+msgstr ""
+
+msgid "Unrecognized transform"
+msgstr ""
+
+msgid "invalid variable requested"
+msgstr ""
+
+msgid "Must have an X variable"
+msgstr ""
+
+msgid "Invalid pcols or pattr arg"
+msgstr ""
+
+msgid "Only one sparse penalty term allowed"
+msgstr ""
+
+msgid "pcols and assign arguments disagree"
+msgstr ""
+
+msgid "Sparse term must be single column"
+msgstr ""
+
+msgid "Incorrect length in coxlist1"
+msgstr ""
+
+msgid "Length error in coxlist2"
+msgstr ""
+
+msgid "not matched"
+msgstr ""
+
+msgid "Inner loop failed to coverge for iterations"
+msgstr ""
+
+msgid "Argument %s not matched"
+msgstr ""
+
+msgid "control argument must be a list"
+msgstr ""
+
+msgid "statedata must be a data frame"
+msgstr ""
+
+msgid "statedata data frame must contain a 'state' variable"
+msgstr ""
+
+msgid "response must be a survival object"
+msgstr ""
+
+msgid "formula is a list but the response is not multi-state"
+msgstr ""
+
+msgid "multi-state models do not currently support frailty terms"
+msgstr ""
+
+msgid "multi-state models do not currently support pspline terms"
+msgstr ""
+
+msgid "multi-state models do not currently support ridge penalties"
+msgstr ""
+
+msgid "multiple frailty terms are not supported"
+msgstr ""
+
+msgid "a variable appears on both the left and right sides of the formula"
+msgstr ""
+
+msgid "the tt() transform is not implemented for multi-state models"
+msgstr ""
+
+msgid "The tt argument must contain function or list of functions"
+msgstr ""
+
+msgid "Wrong length for tt argument"
+msgstr ""
+
+msgid "The tt argument must contain a function or list of functions"
+msgstr ""
+
+msgid "robust must be TRUE/FALSE"
+msgstr ""
+
+msgid "cluster specified with robust=FALSE, cluster ignored"
+msgstr ""
+
+msgid "one of cluster or id is needed"
+msgstr ""
+
+msgid "an id statement is required for multi-state models"
+msgstr ""
+
+msgid "all observations deleted due to missing"
+msgstr ""
+
+msgid "data set fails survcheck for one or more subjects"
+msgstr ""
+
+msgid "formula has a shared hazard of A:B + A:C"
+msgstr ""
+
+msgid "type, See the 'common starting starting"
+msgstr ""
+
+msgid "state' section in the 'Shared"
+msgstr ""
+
+msgid "coefficients and shared baselines'"
+msgstr ""
+
+msgid "vignette"
+msgstr ""
+
+msgid "all observations deleted due to missing values"
+msgstr ""
+
+msgid "offsets must lead to a finite risk score"
+msgstr ""
+
+msgid "ties='exact' not supported for multistate"
+msgstr ""
+
+msgid "data contains an infinite predictor"
+msgstr ""
+
+msgid "wrong length for init argument"
+msgstr ""
+
+msgid "initial values lead to overflow or underflow of the exp function"
+msgstr ""
+
+msgid "the robust variance is not defined for a penalized model, option ignored"
+msgstr ""
+
+msgid "Penalty terms cannot be in an interaction"
+msgstr ""
+
+msgid "Unknown method to ties"
+msgstr ""
+
+msgid "'model=TRUE' not supported for models with tt terms"
+msgstr ""
+
+msgid "Invalid value for iterations"
+msgstr ""
+
+msgid "Invalid convergence criteria"
+msgstr ""
+
+msgid "invalid value for toler.chol"
+msgstr ""
+
+msgid "eps must be > 0"
+msgstr ""
+
+msgid "For numerical accuracy, tolerance should be < eps"
+msgstr ""
+
+msgid "The toler.inf setting must be >0"
+msgstr ""
+
+msgid "timefix must be TRUE or FALSE"
+msgstr ""
+
+msgid "invalid value for outer.max"
+msgstr ""
+
+msgid "Detailed output is not available for the"
+msgstr ""
+
+msgid "method"
+msgstr ""
+
+msgid "invalid terms component of object"
+msgstr ""
+
+msgid "one or more coefficients may be infinite"
+msgstr ""
+
+msgid "; coefficient may be infinite."
+msgstr ""
+
+msgid "invalid terms component of fit"
+msgstr ""
+
+msgid "Argument lengths do not match"
+msgstr ""
+
+msgid "First argument must be a square matrix"
+msgstr ""
+
+msgid "infinite argument in coxph.wtest"
+msgstr ""
+
+msgid "failure in drop.specials function"
+msgstr ""
+
+msgid "Distribution not found"
+msgstr ""
+
+msgid "Fine-Gray model requires a multi-state survival"
+msgstr ""
+
+msgid "survival time has only a single state"
+msgstr ""
+
+msgid "a cluster() term is not valid"
+msgstr ""
+
+msgid "(start, stop] data requires a subject id"
+msgstr ""
+
+msgid "a subject has a transition before their last time point"
+msgstr ""
+
+msgid "a subject has gaps in time"
+msgstr ""
+
+msgid "etype argument has a state that is not in the data"
+msgstr ""
+
+msgid "only the first endpoint was used"
+msgstr ""
+
+msgid "Function '"
+msgstr ""
+
+msgid "' not found"
+msgstr ""
+
+msgid "Length mismatch for x and y"
+msgstr ""
+
+msgid "Ties for max(y), I surrender"
+msgstr ""
+
+msgid "Cannot give both a df and theta argument"
+msgstr ""
+
+msgid "Method = df but no df argument"
+msgstr ""
+
+msgid "Method= fixed but no theta argument"
+msgstr ""
+
+msgid "Method is not df, but have a df argument"
+msgstr ""
+
+msgid "Method is not 'fixed', but have a theta argument"
+msgstr ""
+
+msgid "Cannot have df <3 for the t-frailty"
+msgstr ""
+
+msgid "id statement is required"
+msgstr ""
+
+msgid "id and/or time cannot be missing"
+msgstr ""
+
+msgid "duplicated time for an id"
+msgstr ""
+
+msgid "everyone or no one should have an initial state"
+msgstr ""
+
+msgid "the data argument is required"
+msgstr ""
+
+msgid "the id argument is required"
+msgstr ""
+
+msgid "response cannot be of counting process type"
+msgstr ""
+
+msgid "data does not appear to be timeline data"
+msgstr ""
+
+msgid "element of yname conflicts with an existing name in the data"
+msgstr ""
+
+msgid "wrong length for yname"
+msgstr ""
+
+msgid "formula, data, and id arguments are required"
+msgstr ""
+
+msgid "not valid for interval censored or left censored data"
+msgstr ""
+
+msgid "initial data is not in (time1, time2) form"
+msgstr ""
+
+msgid "id must be a simple variable name"
+msgstr ""
+
+msgid "conf.times must be numeric"
+msgstr ""
+
+msgid "invalid value for conf.int"
+msgstr ""
+
+msgid "numeric cumhaz argument only applies to multi-state"
+msgstr ""
+
+msgid "cumhaz argument is not integer"
+msgstr ""
+
+msgid "subscript out of range"
+msgstr ""
+
+msgid "survfit object does not contain a cumulative hazard"
+msgstr ""
+
+msgid "confidence intervals not available when cumprob=TRUE"
+msgstr ""
+
+msgid "survfitms object with no states dimension"
+msgstr ""
+
+msgid "cumprob contains an invalid numeric"
+msgstr ""
+
+msgid "object does not have standard errors, CI not possible"
+msgstr ""
+
+msgid "Invalid function argument"
+msgstr ""
+
+msgid "Unrecognized function argument"
+msgstr ""
+
+msgid "Invalid 'fun' argument"
+msgstr ""
+
+msgid "Invalid value for mark.time"
+msgstr ""
+
+msgid "Invalid rate table"
+msgstr ""
+
+msgid "Argument '"
+msgstr ""
+
+msgid "' needed by the ratetable was not found in the data"
+msgstr ""
+
+msgid "A ratetable argument appears twice in the data"
+msgstr ""
+
+msgid "Data has a date type variable, but the reference"
+msgstr ""
+
+msgid "ratetable is not a date variable:"
+msgstr ""
+
+msgid "for this ratetable,"
+msgstr ""
+
+msgid "must be a continuous variable"
+msgstr ""
+
+msgid "Levels do not match for ratetable() variable"
+msgstr ""
+
+msgid "Non-unique ratetable match for variable"
+msgstr ""
+
+msgid "The variable"
+msgstr ""
+
+msgid "is out of range"
+msgstr ""
+
+msgid "data set has no non-missing observations"
+msgstr ""
+
+msgid "The coxph call is missing a formula!"
+msgstr ""
+
+msgid "id1 argument is required"
+msgstr ""
+
+msgid "id2 argument is required"
+msgstr ""
+
+msgid "y1 argument is required"
+msgstr ""
+
+msgid "y2 argument is required"
+msgstr ""
+
+msgid "id1 and y1 have different lengths"
+msgstr ""
+
+msgid "id2 and y2 have different lengths"
+msgstr ""
+
+msgid "y1 and y2 must be sortable"
+msgstr ""
+
+msgid "No valid entries in data set 2"
+msgstr ""
+
+msgid "wrong length for Boundary.knots"
+msgstr ""
+
+msgid "invalid derivative array"
+msgstr ""
+
+msgid "an element of the formula list is not a formula"
+msgstr ""
+
+msgid "all formulas must have a left and right side"
+msgstr ""
+
+msgid "option not recognized in a covariates formula:"
+msgstr ""
+
+msgid "termmatch failure 1"
+msgstr ""
+
+msgid "termmatch failure 2"
+msgstr ""
+
+msgid "the statedata data set must contain a variable 'state'"
+msgstr ""
+
+msgid "statedata does not contain all the possible states:"
+msgstr ""
+
+msgid "invalid state(s):"
+msgstr ""
+
+msgid "value(s) not found in statedata variable"
+msgstr ""
+
+msgid ":"
+msgstr ""
+
+msgid "invalid numeric state"
+msgstr ""
+
+msgid "invalid term:"
+msgstr ""
+
+msgid "hr parameter must be TRUE/FALSE"
+msgstr ""
+
+msgid "Invalid variable requested"
+msgstr ""
+
+msgid "spline fit is singular, variable"
+msgstr ""
+
+msgid "skipped"
+msgstr ""
+
+msgid "The graphical argument 'type' is not allowed"
+msgstr ""
+
+msgid "the mark option is deprecated, use mark.time=TRUE along with pch for the character"
+msgstr ""
+
+msgid "cannot have both xlim and xmax arguments, xmax ignored"
+msgstr ""
+
+msgid "cannot have both xlim and firstx arguments"
+msgstr ""
+
+msgid "cannot have both ylim and ymin arguments"
+msgstr ""
+
+msgid "Primary argument much be a coxph object"
+msgstr ""
+
+msgid "Invalid terms argument"
+msgstr ""
+
+msgid "a name given in the terms argument not found in the model"
+msgstr ""
+
+msgid "Data is not the same size as it was in the original fit"
+msgstr ""
+
+msgid "New data has a strata not found in the original model"
+msgstr ""
+
+msgid "New data has a different survival type than the model"
+msgstr ""
+
+msgid "Collapse vector is the wrong length"
+msgstr ""
+
+msgid "Primary argument much be a coxphms object"
+msgstr ""
+
+msgid "strata reference unfinished"
+msgstr ""
+
+msgid "predict.coxphms not complete for type expected, survival and terms"
+msgstr ""
+
+msgid "predicted survival must be from the start of the curve"
+msgstr ""
+
+msgid "invalid terms component of  object"
+msgstr ""
+
+msgid "Predictions not available for sparse models"
+msgstr ""
+
+msgid "Must be an addreg object"
+msgstr ""
+
+msgid "Input is not valid"
+msgstr ""
+
+msgid "Invalid object"
+msgstr ""
+
+msgid "Penalized print function can't be used for a null model"
+msgstr ""
+
+msgid "input must be a pyears object"
+msgstr ""
+
+msgid "the"
+msgstr ""
+
+msgid "argument(s) must be single logical values"
+msgstr ""
+
+msgid "conf.level must be a single numeric between 0 and 1"
+msgstr ""
+
+msgid "scale must be a value > 0"
+msgstr ""
+
+msgid "programming length error, notify package author"
+msgstr ""
+
+msgid "There are no observations to print."
+msgstr ""
+
+msgid "No information available using start.time ="
+msgstr ""
+
+msgid "."
+msgstr ""
+
+msgid "There are no events to print.  Please use the option"
+msgstr ""
+
+msgid "censored=TRUE with the summary function to see the censored"
+msgstr ""
+
+msgid "observations."
+msgstr ""
+
+msgid "No rows remain using start.time ="
+msgstr ""
+
+msgid "Object is not the result of survdiff"
+msgstr ""
+
+msgid "Invalid data"
+msgstr ""
+
+msgid "Truncation point for the mean is < smallest survival"
+msgstr ""
+
+msgid "Invalid value for rmean option"
+msgstr ""
+
+msgid "Penalized fits must have an intercept!"
+msgstr ""
+
+msgid "fit argument must be a survfit object"
+msgstr ""
+
+msgid "requested time points are beyond the end of one or more curves"
+msgstr ""
+
+msgid "unknown type"
+msgstr ""
+
+msgid "Invalid value for theta"
+msgstr ""
+
+msgid "Too few degrees of freedom"
+msgstr ""
+
+msgid "`nterm' too small for df="
+msgstr ""
+
+msgid "Too few basis functions"
+msgstr ""
+
+msgid "Invalid values for Boundary.knots"
+msgstr ""
+
+msgid "combine must be an increasing vector of positive integers"
+msgstr ""
+
+msgid "wrong length for combine"
+msgstr ""
+
+msgid "Argment must be the result of a call to pspline"
+msgstr ""
+
+msgid "Pyears cannot have interaction terms"
+msgstr ""
+
+msgid "No rate table specified"
+msgstr ""
+
+msgid "Invalid rcall argument"
+msgstr ""
+
+msgid "Variable not found in the ratetable:"
+msgstr ""
+
+msgid "Follow-up time must appear in the formula"
+msgstr ""
+
+msgid "Negative follow up time"
+msgstr ""
+
+msgid "Y has too many columns"
+msgstr ""
+
+msgid "Negative survival time"
+msgstr ""
+
+msgid "observations with an event and 0 follow-up time,"
+msgstr ""
+
+msgid "any rate calculations are statistically questionable"
+msgstr ""
+
+msgid "Only right-censored and counting process survival types are supported"
+msgstr ""
+
+msgid "Data set has 0 observations"
+msgstr ""
+
+msgid "Cannot deal with models that contain an offset"
+msgstr ""
+
+msgid "pyears cannot handle stratified Cox models"
+msgstr ""
+
+msgid "Invalid ratetable"
+msgstr ""
+
+msgid "more than one type=4 in a rate table"
+msgstr ""
+
+msgid "ratetable does not have expected shape"
+msgstr ""
+
+msgid "Must be a survfit object"
+msgstr ""
+
+msgid "quantiles are not a well defined quantity for multi-state models"
+msgstr ""
+
+msgid "invalid probability"
+msgstr ""
+
+msgid "Invalid probability"
+msgstr ""
+
+msgid "Aguments do not all have the same length (arg"
+msgstr ""
+
+msgid "This should never be called!"
+msgstr ""
+
+msgid "changing to an unrecognized na.action type"
+msgstr ""
+
+msgid "residuals are not available for the exact method"
+msgstr ""
+
+msgid "Wrong length for 'collapse'"
+msgstr ""
+
+msgid "'"
+msgstr ""
+
+msgid "' residuals are not defined for a null model"
+msgstr ""
+
+msgid "deviance residuals not supported for multi-state"
+msgstr ""
+
+msgid "collapse vector not the same length as the model frame"
+msgstr ""
+
+msgid "argument must be a survfit object"
+msgstr ""
+
+msgid "residuals for interval-censored data are not available"
+msgstr ""
+
+msgid "residuals method for coxph survival curve not found"
+msgstr ""
+
+msgid "collapse must be TRUE/FALSE"
+msgstr ""
+
+msgid "weighted must be TRUE/FALSE"
+msgstr ""
+
+msgid "data.frame must be TRUE/FALSE"
+msgstr ""
+
+msgid "residuals not available for a subscripted survfit object"
+msgstr ""
+
+msgid "the times argument is required"
+msgstr ""
+
+msgid "times must be a numeric vector"
+msgstr ""
+
+msgid "Surv2 objects not supported"
+msgstr ""
+
+msgid "invalid combination of options: collapse=TRUE and weighted=FALSE"
+msgstr ""
+
+msgid "same id appears in multiple curves, cannot collapse"
+msgstr ""
+
+msgid "error in residuals.survfit, non-matching states"
+msgstr ""
+
+msgid "code for ctype=2 not yet completed, result is approximate"
+msgstr ""
+
+msgid "residuals for survival curves from a multistate PH model are not yet a\nvailable"
+msgstr ""
+
+msgid "argument must be a survfit object based on a coxph model"
+msgstr ""
+
+msgid "Residualss not available for sparse models"
+msgstr ""
+
+msgid "Only one of df or theta can be specified"
+msgstr ""
+
+msgid "function defined only for coxph models"
+msgstr ""
+
+msgid "not defined for multi-state models"
+msgstr ""
+
+msgid "cannot use newdata for a stratified model"
+msgstr ""
+
+msgid "cannot use newdata for a model with tt() terms"
+msgstr ""
+
+msgid "cannot use newdata for a penalized model"
+msgstr ""
+
+msgid "invalid levels in istate"
+msgstr ""
+
+msgid "Interaction terms are not valid for this function"
+msgstr ""
+
+msgid "Offset term ignored"
+msgstr ""
+
+msgid "there are subjects with multiple weights"
+msgstr ""
+
+msgid "function not defined for delayed entry or multistate data"
+msgstr ""
+
+msgid "layout must be a numeric vector or matrix"
+msgstr ""
+
+msgid "connect must be a square matrix"
+msgstr ""
+
+msgid "connect must have the state names as dimnames"
+msgstr ""
+
+msgid "layout coordinates must be between 0 and 1"
+msgstr ""
+
+msgid "layout matrix should have one row per state"
+msgstr ""
+
+msgid "non-integer number of states in layout argument"
+msgstr ""
+
+msgid "number of boxes != number of states"
+msgstr ""
+
+msgid "all arguments must be the same length"
+msgstr ""
+
+msgid "all arguments must be vectors"
+msgstr ""
+
+msgid "Penalized summary function can't be used for a null model"
+msgstr ""
+
+msgid "Argument is not a rate table"
+msgstr ""
+
+msgid "summary.survfit can only be used for survfit"
+msgstr ""
+
+msgid "and survfit.coxph objects"
+msgstr ""
+
+msgid "Truncation point for the mean time in state is < smallest survival"
+msgstr ""
+
+msgid "no values in times vector"
+msgstr ""
+
+msgid "times contains missing values"
+msgstr ""
+
+msgid "dosum must be TRUE/FALSE"
+msgstr ""
+
+msgid "dosum=TRUE requires the times to be increasing"
+msgstr ""
+
+msgid "no points selected for one or more curves,"
+msgstr ""
+
+msgid "data error (?) or consider using the extend argument"
+msgstr ""
+
+msgid "times contains missing or infinite values"
+msgstr ""
+
+msgid "Survreg failed."
+msgstr ""
+
+msgid "No summary provided"
+msgstr ""
+
+msgid "This model has zero rank --- no summary is provided"
+msgstr ""
+
+msgid "left hand side of the formula  must be a numeric vector or a surival"
+msgstr ""
+
+msgid "Only one predictor variable allowed"
+msgstr ""
+
+msgid "Invalid survival type for concordance"
+msgstr ""
+
+msgid "a data frame is required"
+msgstr ""
+
+msgid "either a formula or the end and event arguments are required"
+msgstr ""
+
+msgid "'event' must be a variable name in the data set"
+msgstr ""
+
+msgid "'end' must be a variable name in the data set"
+msgstr ""
+
+msgid "'start' must be a variable name"
+msgstr ""
+
+msgid "invalid value for id"
+msgstr ""
+
+msgid "a data argument is required"
+msgstr ""
+
+msgid "not valid for"
+msgstr ""
+
+msgid "type"
+msgstr ""
+
+msgid "censored survival data"
+msgstr ""
+
+msgid "the model must have a Surv or Surv2 object as the response"
+msgstr ""
+
+msgid "cut must be a vector of finite numbers"
+msgstr ""
+
+msgid "an id statement is required"
+msgstr ""
+
+msgid "'zero' parameter must be less than any observed times"
+msgstr ""
+
+msgid "start time must be < stop time"
+msgstr ""
+
+msgid "trouble making new names, left hand side not recognized"
+msgstr ""
+
+msgid "episode must be a character string"
+msgstr ""
+
+msgid "added must be a character string"
+msgstr ""
+
+msgid "Invalid coxlist1"
+msgstr ""
+
+msgid "Cannot fit a model with no coefficients other than sparse ones"
+msgstr ""
+
+msgid "an id argument is required"
+msgstr ""
+
+msgid "wrong length for id"
+msgstr ""
+
+msgid "wrong length for istate"
+msgstr ""
+
+msgid "survcheck2 called with an invalid y argument"
+msgstr ""
+
+msgid "id is required"
+msgstr ""
+
+msgid "function does not handle cluster() terms"
+msgstr ""
+
+msgid "the response must be a Surv object"
+msgstr ""
+
+msgid "invalid survival type"
+msgstr ""
+
+msgid "response cannot have missing values"
+msgstr ""
+
+msgid "left hand side not recognized"
+msgstr ""
+
+msgid "The 'formula' argument is not a formula"
+msgstr ""
+
+msgid "survdiff not defined for multi-state data"
+msgstr ""
+
+msgid "survdiff not defined for counting process data"
+msgstr ""
+
+msgid "Right censored data only"
+msgstr ""
+
+msgid "Cannot have both an offset and groups"
+msgstr ""
+
+msgid "The offset must be a survival probability"
+msgstr ""
+
+msgid "No groups to test"
+msgstr ""
+
+msgid "Invalid y matrix"
+msgstr ""
+
+msgid "Data length mismatch"
+msgstr ""
+
+msgid "There is only 1 group"
+msgstr ""
+
+msgid "Data set has 0 rows"
+msgstr ""
+
+msgid "se.fit value ignored"
+msgstr ""
+
+msgid "weights ignored"
+msgstr ""
+
+msgid "Survexp cannot have interaction terms"
+msgstr ""
+
+msgid "Invalid time point requested"
+msgstr ""
+
+msgid "Times must be in increasing order"
+msgstr ""
+
+msgid "either a times argument or a response is needed"
+msgstr ""
+
+msgid "Illegal response value"
+msgstr ""
+
+msgid "a response is required in the formula unless method='ederer'"
+msgstr ""
+
+msgid "survexp not defined for multi-state coxph models"
+msgstr ""
+
+msgid "for individual survival an observation time must be given"
+msgstr ""
+
+msgid "Can't use tcut variables in expected survival"
+msgstr ""
+
+msgid "x must be a matrix"
+msgstr ""
+
+msgid "x matrix does not match the rate table"
+msgstr ""
+
+msgid "Negative time point requested"
+msgstr ""
+
+msgid "Invalid value for death indicator"
+msgstr ""
+
+msgid "input is not a transition matrix"
+msgstr ""
+
+msgid "deriv function called with 1x1 matrix"
+msgstr ""
+
+msgid "not yet filled in"
+msgstr ""
+
+msgid "cluster appears as both an argument and a model term"
+msgstr ""
+
+msgid "can not have two cluster terms"
+msgstr ""
+
+msgid "the etype argument is no longer supported, use a factor as the status variable"
+msgstr ""
+
+msgid "time0 must be TRUE/FALSE"
+msgstr ""
+
+msgid "unrecognized survival type"
+msgstr ""
+
+msgid "[.survfit called on non-survfit object"
+msgstr ""
+
+msgid "incorrect number of dimensions"
+msgstr ""
+
+msgid "invalid survfit object"
+msgstr ""
+
+msgid "subscript out of bounds"
+msgstr ""
+
+msgid "strata"
+msgstr ""
+
+msgid "the survfit function requires a formula as its first argument"
+msgstr ""
+
+msgid "confidence intervals must be between 0 and 1"
+msgstr ""
+
+msgid "invalid conf.int type"
+msgstr ""
+
+msgid "The survfit function can not process coxph models with a tt term"
+msgstr ""
+
+msgid "type argument ignored"
+msgstr ""
+
+msgid "ctype must be 1 or 2"
+msgstr ""
+
+msgid "stype must be 1 or 2"
+msgstr ""
+
+msgid "not able to create a curve for models that contain an interaction without the lower order effect"
+msgstr ""
+
+msgid "the `id' option supersedes `individual'"
+msgstr ""
+
+msgid "the id option only makes sense with new data"
+msgstr ""
+
+msgid "Failed to reconstruct the original data set"
+msgstr ""
+
+msgid "Could not reconstruct the y vector"
+msgstr ""
+
+msgid "Cannot handle \""
+msgstr ""
+
+msgid "\" type survival data"
+msgstr ""
+
+msgid "start.time must be a single numeric value"
+msgstr ""
+
+msgid "start.time argument has removed all endpoints"
+msgstr ""
+
+msgid "the model contains interactions; the default curve based on columm means of the X matrix is almost certainly not useful. Consider adding a newdata argument."
+msgstr ""
+
+msgid "Newdata cannot be used when a model has frailty terms"
+msgstr ""
+
+msgid "newdata must be a data frame"
+msgstr ""
+
+msgid "Newdata argument must be a data frame"
+msgstr ""
+
+msgid "all rows of newdata have missing values"
+msgstr ""
+
+msgid "New data set has strata levels not found in the original"
+msgstr ""
+
+msgid "The newdata argument must be present when individual=TRUE"
+msgstr ""
+
+msgid "id=NULL is an invalid argument"
+msgstr ""
+
+msgid "Individual survival but no variables"
+msgstr ""
+
+msgid "Survival type of newdata does not match the fitted model"
+msgstr ""
+
+msgid "Individual=TRUE is only valid for counting process data"
+msgstr ""
+
+msgid "Models with strata by covariate interaction terms require newdata"
+msgstr ""
+
+msgid "newdata is required for multi-state models"
+msgstr ""
+
+msgid "argument must be a coxphms object"
+msgstr ""
+
+msgid "multi-state survival requires a newdata argument"
+msgstr ""
+
+msgid "using a covariate path is not supported for multi-state"
+msgstr ""
+
+msgid "se.fit not yet implemented for multistate coxph models"
+msgstr ""
+
+msgid "survfit method not yet available for a coxphms fit that has"
+msgstr ""
+
+msgid "per-transition strata() terms"
+msgstr ""
+
+msgid "survfit for a multistate model with offset is untested"
+msgstr ""
+
+msgid "start.time has removed all observations"
+msgstr ""
+
+msgid "failed to rebuild the data set"
+msgstr ""
+
+msgid "a newdata argument is required for multistate model predictions"
+msgstr ""
+
+msgid "input must be a square matrix of survival curves"
+msgstr ""
+
+msgid "input must be a matrix of survival curves"
+msgstr ""
+
+msgid "input must be a square matrix survival curves"
+msgstr ""
+
+msgid "input must have at least 2 transitions"
+msgstr ""
+
+msgid "all curves must be the same type"
+msgstr ""
+
+msgid "all curves must be of the same dimension"
+msgstr ""
+
+msgid "multi-state curves are not a valid input"
+msgstr ""
+
+msgid "all curves must have a consistent start.time value"
+msgstr ""
+
+msgid "curves have a larger start.time than the parameter, start.time parameter value was ignored"
+msgstr ""
+
+msgid "wrong number of rows for p0"
+msgstr ""
+
+msgid "incorrect number of states in p0"
+msgstr ""
+
+msgid "invalid elements in p0"
+msgstr ""
+
+msgid "function requires a survfit object"
+msgstr ""
+
+msgid "cannot have both an old-style 'type' argument and the stype/ctype arguments that replaced it"
+msgstr ""
+
+msgid "type argument must be character"
+msgstr ""
+
+msgid "invalid value for 'type'"
+msgstr ""
+
+msgid "only stype=1, ctype=1 implimented for multi-state data"
+msgstr ""
+
+msgid "conf.lower is ignored for multi-state data"
+msgstr ""
+
+msgid "influence argument must be numeric or logical"
+msgstr ""
+
+msgid "multi-state computation doesn't support \""
+msgstr ""
+
+msgid "a subject has overlapping time intervals"
+msgstr ""
+
+msgid "subject(s) with time gaps, results are questionable"
+msgstr ""
+
+msgid "wrong length for p0"
+msgstr ""
+
+msgid "p0 must be a numeric vector that adds to 1"
+msgstr ""
+
+msgid "start.time has removed all the observations from at least one curve"
+msgstr ""
+
+msgid "multi-state survfit supports only a robust variance"
+msgstr ""
+
+msgid "an id statement is required for start,stop data"
+msgstr ""
+
+msgid "an id value appears on more than one cluster"
+msgstr ""
+
+msgid "no one at risk for one of the curves, at the"
+msgstr ""
+
+msgid "default time 0; specify a start.time"
+msgstr ""
+
+msgid "entry argument must be TRUE/FALSE"
+msgstr ""
+
+msgid "y must be a Surv object"
+msgstr ""
+
+msgid "Can only handle right censored or counting data"
+msgstr ""
+
+msgid "x must be a factor"
+msgstr ""
+
+msgid "all observations removed by start.time"
+msgstr ""
+
+msgid "id or cluster option required"
+msgstr ""
+
+msgid "influence argument must be 0, 1, 2, or 3"
+msgstr ""
+
+msgid "robust=FALSE implies influence=FALSE"
+msgstr ""
+
+msgid "start.time ="
+msgstr ""
+
+msgid "is greater than all time points."
+msgstr ""
+
+msgid "survfitTurnbull not appropriate for counting process data"
+msgstr ""
+
+msgid "survfitms object has no states component"
+msgstr ""
+
+msgid "survfitms object has no states dimension"
+msgstr ""
+
+msgid "single subscript must be numeric"
+msgstr ""
+
+msgid "single index subscripts are not supported for a survfit objet with both data and state dimesions"
+msgstr ""
+
+msgid "Transform function must be 1 to 1"
+msgstr ""
+
+msgid "Response must be right censored or (start, stop] data"
+msgstr ""
+
+msgid "Can have only 1 cluster term"
+msgstr ""
+
+msgid "This function cannot deal with iteraction terms"
+msgstr ""
+
+msgid "No continuous variables to modify"
+msgstr ""
+
+msgid "Invalid X matrix"
+msgstr ""
+
+msgid "Invalid scale"
+msgstr ""
+
+msgid "Cannot have both a fixed scale and strata"
+msgstr ""
+
+msgid "Invalid strata variable"
+msgstr ""
+
+msgid "Unrecognized distribution"
+msgstr ""
+
+msgid "Density function returned an invalid matrix"
+msgstr ""
+
+msgid "start-stop type Surv objects are not supported"
+msgstr ""
+
+msgid "multi-state survival is not supported"
+msgstr ""
+
+msgid ": distribution not found"
+msgstr ""
+
+msgid "Invalid distribution object"
+msgstr ""
+
+msgid "Invalid survival times for this distribution"
+msgstr ""
+
+msgid "has a fixed scale, user specified value ignored"
+msgstr ""
+
+msgid "distribution has no optional parameters"
+msgstr ""
+
+msgid "Default parameters must be a numeric vector"
+msgstr ""
+
+msgid "Invalid parameter names"
+msgstr ""
+
+msgid "Invalid scale value"
+msgstr ""
+
+msgid "The scale argument is not valid with multiple strata"
+msgstr ""
+
+msgid "survreg does not support frailty terms"
+msgstr ""
+
+msgid "Degrees of freedom must be >=3"
+msgstr ""
+
+msgid "Missing density function in the definition of the distribution"
+msgstr ""
+
+msgid "initial iteration failed (use starting estimates?)"
+msgstr ""
+
+msgid "Wrong length for initial parameters"
+msgstr ""
+
+msgid "Must specify at least one interval"
+msgstr ""
+
+msgid "Number of labels must equal number of intervals"
+msgstr ""
+
+msgid "breaks must be given in ascending order and contain no NA's"
+msgstr ""
+
+msgid "Number of labels must be 1 less than number of break points"
+msgstr ""
+
+msgid "the data1, data2, and id arguments are required"
+msgstr ""
+
+msgid "data1 must be a data frame"
+msgstr ""
+
+msgid "unrecognized option(s):"
+msgstr ""
+
+msgid "idname option must be a valid variable name"
+msgstr ""
+
+msgid "tstart option must be NULL or a valid variable name"
+msgstr ""
+
+msgid "tstop option must be a valid variable name"
+msgstr ""
+
+msgid "delay option must be a number >= 0"
+msgstr ""
+
+msgid "na.rm option must be TRUE or FALSE"
+msgstr ""
+
+msgid "tdcstart must be a single value"
+msgstr ""
+
+msgid "tmerge object has been modified, size"
+msgstr ""
+
+msgid "tmerge object has been modified, missing variables"
+msgstr ""
+
+msgid "event variable"
+msgstr ""
+
+msgid "no longer matches it's original class"
+msgstr ""
+
+msgid "has a new first level"
+msgstr ""
+
+msgid "is of an invalid class"
+msgstr ""
+
+msgid "options must be a list"
+msgstr ""
+
+msgid "two data sets are required"
+msgstr ""
+
+msgid "id variable not found in data2"
+msgstr ""
+
+msgid "id variable cannot have missing values"
+msgstr ""
+
+msgid "tstop and id must be the same length"
+msgstr ""
+
+msgid "tstart and id must be the same length"
+msgstr ""
+
+msgid "tstart must be < tstop"
+msgstr ""
+
+msgid "tstart and tstop arguments only apply to the first call"
+msgstr ""
+
+msgid "all additional argments must have a name"
+msgstr ""
+
+msgid "argument(s)"
+msgstr ""
+
+msgid "not a recognized type"
+msgstr ""
+
+msgid "on the first call 'id' must be a single variable name"
+msgstr ""
+
+msgid "overwriting data1 variables"
+msgstr ""
+
+msgid "id variable not found in data1"
+msgstr ""
+
+msgid "for the first call (that establishes the time range) data1 must have no duplicate identifiers"
+msgstr ""
+
+msgid "neither a tstop argument nor an initial event argument was found"
+msgstr ""
+
+msgid "setting the range, and data2 has id values not in data1"
+msgstr ""
+
+msgid "setting the range, and data1 has id values not in data2"
+msgstr ""
+
+msgid "missing time value, when that variable defines the span"
+msgstr ""
+
+msgid "found an ending time of"
+msgstr ""
+
+msgid ", the default starting time of 0 is invalid"
+msgstr ""
+
+msgid "first call has created overlapping or duplicated time intervals"
+msgstr ""
+
+msgid "argument"
+msgstr ""
+
+msgid "is not the same length as id"
+msgstr ""
+
+msgid "attempt to turn event variable"
+msgstr ""
+
+msgid "into a tdc"
+msgstr ""
+
+msgid "replacement of variable '"
+msgstr ""
+
+msgid "default tdc value must be of length 1"
+msgstr ""
+
+msgid "tdc update does not match prior variable type:"
+msgstr ""
+
+msgid "tdc update does not match prior factor:"
+msgstr ""
+
+msgid "invalid increment for cumtdc or cumevent"
+msgstr ""
+
+msgid "attempt to update an event variable with a different type"
+msgstr ""
+
+msgid "attemp to update an event variable and levels do not match"
+msgstr ""
+
+msgid "invalid value for a status variable"
+msgstr ""
+
+msgid "into a cumtdc"
+msgstr ""
+
+msgid "tdc initial value must be of length 1"
+msgstr ""
+
+msgid "cumtdc initial value must be numeric"
+msgstr ""
+
+msgid "data and starting value do not agree on data type"
+msgstr ""
+
+msgid "length mismatch"
+msgstr ""
+
+msgid "y needs to be of (tstart, tstop) form"
+msgstr ""
+
+msgid "coef method not applicable for survfit objects"
+msgstr ""
+
+msgid "vcov method not applicable for survfit objects"
+msgstr ""
+
+msgid "confint method not defined for survfit objects,"
+msgstr ""
+
+msgid "use quantile for confidence intervals of the median survival"
+msgstr ""
+
+msgid "invalid variable type"
+msgstr ""
+
+msgid "wrong length for x or id"
+msgstr ""
+
+msgid "a fit argument is required"
+msgstr ""
+
+msgid "the fit does not have a terms structure"
+msgstr ""
+
+msgid "a term argument is required"
+msgstr ""
+
+msgid "a numeric term must be an integer between 1 and max terms in the fit"
+msgstr ""
+
+msgid "the term must be a formula or integer"
+msgstr ""
+
+msgid "variable"
+msgstr ""
+
+msgid "not found in the formula"
+msgstr ""
+
+msgid "continuous variables require the levels argument"
+msgstr ""
+
+msgid "levels list requires named elements"
+msgstr ""
+
+msgid "levels information not found for:"
+msgstr ""
+
+msgid "levels data frame has duplicates"
+msgstr ""
+
+msgid "levels matrix has the wrong number of columns"
+msgstr ""
+
+msgid "matrix column names do no match the variable list"
+msgstr ""
+
+msgid "multicolumn levels matrix requires column names"
+msgstr ""
+
+msgid "levels matrix has duplicated rows"
+msgstr ""
+
+msgid "levels should be a data frame or matrix"
+msgstr ""
+
+msgid "xlevels attribute not found for"
+msgstr ""
+
+msgid "invalid level for term"
+msgstr ""
+
+msgid "not yet done 1"
+msgstr ""
+
+msgid "not yet done 2"
+msgstr ""
+
+msgid "pairwise tests need at least 2 groups"
+msgstr ""
+
+msgid "don't know how to do a linear contrast for this term"
+msgstr ""
+
+msgid "multi-state coxph not yet supported"
+msgstr ""
+
+msgid "user written prediction functions are not yet supported"
+msgstr ""
+
+msgid "the population argument must be a data frame or character"
+msgstr ""
+
+msgid "sgtt method only applies if population = sas and predict = linear"
+msgstr ""
+
+msgid "yates sgtt method can only handle contr.SAS or contr.treatment"
+msgstr ""
+
+msgid "the prediction should be a function, or a list with two functions"
+msgstr ""
+
+msgid "prediction function should return a vector or matrix"
+msgstr ""
+
+msgid "variance matrix of the coefficients is not symmetric"
+msgstr ""
+
+msgid "variance matrix is numerically not positive definite"
+msgstr ""
+
+msgid "incomplete code 1"
+msgstr ""
+
+msgid "not found"
+msgstr ""
+
+msgid "unknown population"
+msgstr ""
+
+msgid "levels are missing for this contrast"
+msgstr ""
+
+msgid "population=factorial only applies if all the adjusting terms are categorical"
+msgstr ""
+
+msgid "no yates_setup method exists for a model of class"
+msgstr ""
+
+msgid "and estimate type"
+msgstr ""
+
+msgid ", linear predictor estimate used by default"
+msgstr ""
+
+msgid "type terms not yet supported"
+msgstr ""
+
+msgid "stratified models not yet supported"
+msgstr ""
+
+msgid "type expected is not supported"
+msgstr ""
