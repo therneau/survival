@@ -11,7 +11,10 @@
     longer comment into the code.
     \item Update ridge(x) such that if x is a factor, it remains a
     factor.  (PR 118). Add the all.levels option and update the help file.
-
+    \item survfit with \code{conf.lower="peto"} and a robust variance
+    (a cluster or id with repeated events, \code{robust=TRUE}, or
+    non-integer case weights) gave a lower confidence limit that was too
+    low: Peto's se of log(S) was paired with the se of S. git PR 365
 }}
 \section{Changes in version 3.8.14}{
   \itemize{
