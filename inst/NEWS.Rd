@@ -15,6 +15,7 @@
     (a cluster or id with repeated events, \code{robust=TRUE}, or
     non-integer case weights) gave a lower confidence limit that was too
     low: Peto's se of log(S) was paired with the se of S. git PR 365
+    \item Update and expand the aggregate.survfit methods. Add a test set.
 }}
 \section{Changes in version 3.8.14}{
   \itemize{
