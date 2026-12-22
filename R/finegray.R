@@ -149,7 +149,7 @@ finegray <- function(formula, data, weights, subset, na.action= na.pass,
         tdata[[oname[1]]] <- split$start
         tdata[[oname[2]]] <- split$end
         tdata[[oname[3]]] <- tstat
-        tdata[[oname[4]]] <- split$wt * user.weights[split$row]
+        tdata[[oname[4]]] <- split$wt * user.weights[keep][split$row]
         if (!is.null(count)) tdata[[count]] <- split$add
         tdata
     }
