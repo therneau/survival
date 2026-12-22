@@ -269,7 +269,7 @@ survfit.coxph <-
               }
           else id2 <- rep(1, nrow(mf2))
           
-          x2 <- model.matrix(Terms2, mf2)[,-1, drop=FALSE]  #no intercept
+          x2 <- model.matrix(Terms2, mf2, contrasts.arg=object$contrasts)[,-1, drop=FALSE]  #no intercept
           if (length(x2)==0) stop("Individual survival but no variables")
 
           offset2 <- model.offset(mf2)
@@ -297,7 +297,7 @@ survfit.coxph <-
           if (length(offset2)==0 ) offset2 <- 0
           # a model with only an offset, but newdata containing a value for it
           if (length(object$means)==0) x2 <- 0
-          else x2 <- model.matrix(Terms2, mf2)[,-1, drop=FALSE]  #no intercept
+          else x2 <- model.matrix(Terms2, mf2, contrasts.arg=object$contrasts)[,-1, drop=FALSE]  #no intercept
       }
       if (missing(newdata)) {
           if (inherits(formula, "coxphms"))
