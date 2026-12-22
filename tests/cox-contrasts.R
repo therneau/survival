@@ -24,3 +24,9 @@ contrasts(d$group) <- contr.sum(2)
 a <- coxph(Surv(time, status) ~ group, d, x=TRUE)
 b <- coxph(Surv(time, status) ~ older, d, x=TRUE)
 stopifnot(all.equal(survfit(a, newdata=nd)$surv, survfit(b, newdata=nd)$surv))
+
+# A stratum in an interaction must be present during factor coding.
+contrasts(d$group) <- NULL
+a <- coxph(Surv(time, status) ~ group * strata(sex), d)
+b <- coxph(Surv(time, status) ~ older * strata(sex), d)
+stopifnot(all.equal(survfit(a, newdata=nd)$surv, survfit(b, newdata=nd)$surv))

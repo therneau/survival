@@ -253,11 +253,16 @@ survfit.coxph <-
           strata2 <- factor(strata2, levels=levels(strata))
           if (any(is.na(strata2)))
               stop("New data set has strata levels not found in the original")
-          # An expression like age:strata(sex) will have temp$vars= "strata(sex)"
-          #  and temp$terms = integer(0).  This does not work as a subscript
-          if (length(temp$terms) >0) Terms2 <- Terms2[-temp$terms]
       }
       else strata2 <- factor(rep(0, nrow(mf2)))
+
+      if (!missing(newdata) && (individual || length(object$means))) {
+          # A stratum involved in an interaction must be coded before
+          # removing its main effect, just as it was during fitting.
+          if (has.strata && found.strata)
+              x2 <- model.matrix.coxph(object, data=mf2)
+          else x2 <- model.matrix(Terms2, mf2, contrasts.arg=object$contrasts)[,-1, drop=FALSE]
+      }
 
       if (!robust) cluster <- NULL
       if (individual) {
@@ -269,7 +274,6 @@ survfit.coxph <-
               }
           else id2 <- rep(1, nrow(mf2))
           
-          x2 <- model.matrix(Terms2, mf2, contrasts.arg=object$contrasts)[,-1, drop=FALSE]  #no intercept
           if (length(x2)==0) stop("Individual survival but no variables")
 
           offset2 <- model.offset(mf2)
@@ -297,7 +301,6 @@ survfit.coxph <-
           if (length(offset2)==0 ) offset2 <- 0
           # a model with only an offset, but newdata containing a value for it
           if (length(object$means)==0) x2 <- 0
-          else x2 <- model.matrix(Terms2, mf2, contrasts.arg=object$contrasts)[,-1, drop=FALSE]  #no intercept
       }
       if (missing(newdata)) {
           if (inherits(formula, "coxphms"))
