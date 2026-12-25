@@ -805,10 +805,12 @@ coxph <- function(formula, data, weights, subset, na.action,
                         xcol <- cmap[k, j] # X has a col for each coefficient
                         temp <- X[irow, xcol]
                         # Any single j:k hazard can be part of only one shared
-                        #  baseline
-                        if (all(temp== temp[1])) 
-                            zgamma[htemp==j] <- temp[1]*fit$coefficients[xcol]
-                        else isgamma[k] <- FALSE
+                        #  baseline. 
+                        if (!all(temp==0)) { # ignore an unused variable
+                            if (all(temp== temp[1])) 
+                              zgamma[htemp==j] <- temp[1]*fit$coefficients[xcol]
+                            else isgamma[k] <- FALSE
+                        }
                     }
                 }
             } 
