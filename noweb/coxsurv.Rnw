@@ -552,7 +552,7 @@ if (individual) {
         }
     else id2 <- rep(1, nrow(mf2))
     
-    x2 <- model.matrix(Terms2, mf2)[,-1, drop=FALSE]  #no intercept
+    x2 <- model.matrix(Terms2, mf2, contrasts.arg=object$contrasts)[,-1,drop=FALSE]
     if (length(x2)==0) stop("Individual survival but no variables")
 
     offset2 <- model.offset(mf2)
@@ -570,7 +570,6 @@ else if (missing(newdata)) {
         stop ("Models with strata by covariate interaction terms require newdata")
     offset2 <- 0
     if (length(object$means)) {
-        x2 <- matrix(object$means, nrow=1, ncol=ncol(X))
     } else {
         # model with only an offset and no new data: very rare case 
         x2 <- matrix(0.0, nrow=1, ncol=1)   # make a dummy x2
@@ -580,7 +579,7 @@ else if (missing(newdata)) {
     if (length(offset2)==0 ) offset2 <- 0
     # a model with only an offset, but newdata containing a value for it
     if (length(object$means)==0) x2 <- 0
-    else x2 <- model.matrix(Terms2, mf2)[,-1, drop=FALSE]  #no intercept
+    else x2 <- model.matrix(Terms2, mf2, contrasts.arg=object$contrasts)[,-1, drop=FALSE]  #no intercept
 }
 @ 
 

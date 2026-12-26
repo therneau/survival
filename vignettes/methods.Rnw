@@ -178,7 +178,6 @@ the time data.  It uses the same rules as \code{all.equal} to
 adjudicate ties and near ties.  See the vignette on tied times for more
 detail.
 
-
 The survfit routine has been rewritten more times than any other in the package,
 as we trade off simplicty of the code with execution speed.  
 The current version does all of the oranizational work in S and calls a C
@@ -522,7 +521,7 @@ the prior formulas, i.e.,
   u_{ij}^*&= \frac{\partial - h(d_j)}{\partial w_i}  \; \mbox{exp(chaz)}\\
         &=  -\frac{dN_i(d_j) - Y_i(d_j) h(d_j)}{\Ybar(d_j)} \\
 \end{align*}
-The second varianct holsd when using the exponential form of $S$.
+The second variant holsd when using the exponential form of $S$.
 
 Finally, let $A(a,b)$ be the integral under $S$ from $a$ to $b$.
 \begin{align}

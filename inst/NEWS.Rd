@@ -16,6 +16,11 @@
     non-integer case weights) gave a lower confidence limit that was too
     low: Peto's se of log(S) was paired with the se of S. git PR 365
     \item Update and expand the aggregate.survfit methods. Add a test set.
+    \item Add the overlooked 'contrasts.arg=object$contrasts' argument
+    to model.matrix calls in survfit.coxph and survfit.coxphms. If
+    the global contrasts options were changed between the coxph fit and
+    creation of a curve, this causes the proper contrast to be
+    remembered. (Pointed out in git pull 377).  Add a test case.
 }}
 \section{Changes in version 3.8.14}{
   \itemize{

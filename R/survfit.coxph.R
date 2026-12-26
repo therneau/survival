@@ -80,8 +80,10 @@ survfit.coxph <-
           (has.strata && is.null(object$strata)) ||
           !is.null(attr(object$terms, 'offset'))) {
           
-          mf <- stats::model.frame(object)
-          }
+          mf <- model.frame(object)
+          y <- model.extract(mf, "response")
+          istate <- model.extract(mf, "istate")
+      }
       else mf <- NULL  #useful for if statements later
       position <- NULL
       Y <- object[['y']]
@@ -108,7 +110,7 @@ survfit.coxph <-
           if (length(oldid) && ncol(Y)==3) position <- survflag(Y, oldid)
           else position <- NULL
           if (!coxms && (nrow(Y) != object$n[1])) 
-              stop("Failed to reconstruct the original data set")
+              stop("Failed to reconstruct the original data set, wrong number of rows")
           if (has.strata) {
               if (length(strata)==0) {
                   if (length(stangle$vars) ==1) strata <- mf[[stangle$vars]]
@@ -269,7 +271,7 @@ survfit.coxph <-
               }
           else id2 <- rep(1, nrow(mf2))
           
-          x2 <- model.matrix(Terms2, mf2)[,-1, drop=FALSE]  #no intercept
+          x2 <- model.matrix(Terms2, mf2, contrasts.arg=object$contrasts)[,-1,drop=FALSE]
           if (length(x2)==0) stop("Individual survival but no variables")
 
           offset2 <- model.offset(mf2)
@@ -287,7 +289,6 @@ survfit.coxph <-
               stop ("Models with strata by covariate interaction terms require newdata")
           offset2 <- 0
           if (length(object$means)) {
-              x2 <- matrix(object$means, nrow=1, ncol=ncol(X))
           } else {
               # model with only an offset and no new data: very rare case 
               x2 <- matrix(0.0, nrow=1, ncol=1)   # make a dummy x2
@@ -297,7 +298,7 @@ survfit.coxph <-
           if (length(offset2)==0 ) offset2 <- 0
           # a model with only an offset, but newdata containing a value for it
           if (length(object$means)==0) x2 <- 0
-          else x2 <- model.matrix(Terms2, mf2)[,-1, drop=FALSE]  #no intercept
+          else x2 <- model.matrix(Terms2, mf2, contrasts.arg=object$contrasts)[,-1, drop=FALSE]  #no intercept
       }
       if (missing(newdata)) {
           if (inherits(formula, "coxphms"))

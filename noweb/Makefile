@@ -40,6 +40,7 @@ SFUN =  agreg.fit.R \
 	residuals.survreg.R\
 	statefig.R \
 	survexp.R \
+	survfit.coxph.R \
 	yates.R 
 #	cox.zph.R
 #       coxph.R

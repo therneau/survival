@@ -138,9 +138,6 @@ function(formula, newdata, se.fit=FALSE, conf.int=.95,
     #
     # Build the X matrix for the prototype subject(s), i.e. from newdata
     #
-    if (missing(newdata)) {
-        stop("a newdata argument is required for multistate model predictions")
-    }
     Terms2 <- delete.response(Terms)
 
     # A named vector or list is allowed, sometimes used for a "1 row" newdata
@@ -227,7 +224,7 @@ function(formula, newdata, se.fit=FALSE, conf.int=.95,
     mf2 <- eval(tcall)
     if (nrow(mf2) ==0)
         stop("all rows of newdata have missing values")
-    x2 <- model.matrix(object, mf2)
+    x2 <- model.matrix(object, mf2, contrasts.arg= object$contrasts)
 
     offset2 <- model.offset(mf2)
     if (length(offset2)==0 ) offset2 <- 0
