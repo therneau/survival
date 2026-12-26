@@ -1,7 +1,7 @@
 
-R Under development (unstable) (2020-06-10 r78681) -- "Unsuffered Consequences"
-Copyright (C) 2020 The R Foundation for Statistical Computing
-Platform: x86_64-pc-linux-gnu (64-bit)
+R Under development (unstable) (2026-11-21 r90959) -- "Unsuffered Consequences"
+Copyright (C) 2026 The R Foundation for Statistical Computing
+Platform: x86_64-pc-linux-gnu
 
 R is free software and comes with ABSOLUTELY NO WARRANTY.
 You are welcome to redistribute it under certain conditions.
@@ -81,6 +81,14 @@ Type 'q()' to quit R.
 > aeq(r4, fit4$resid)
 [1] TRUE
 > 
+> # Issue 261: in a penalized model with strata, predict would lose track of
+> #  the strata and create large values for the 'expected'
+> fit5 <- coxph(Surv(time, status) ~ ph.ecog + pspline(age) + strata(sex), lung)
+> all.equal(c(1, sum(fit5$resid)), c(1,0))  # small compared to 1
+[1] TRUE
+> 
+> 
+> 
 > proc.time()
    user  system elapsed 
-  0.853   0.088   0.934 
+  0.548   0.062   0.601 

@@ -8,7 +8,7 @@ over a grouping.
 }
 \usage{
 \method{aggregate}{survfit}(x, formula, data, weights, by, ...)
-\method{aggregate}{survfitcoxphms}(x, formula, data, weights, 
+\method{aggregate}{survfitcoxms}(x, formula, data, weights, 
     margin="data", by, ...)
 }
 \arguments{

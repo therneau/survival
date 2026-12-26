@@ -94,4 +94,4 @@ data
 > 
 > proc.time()
    user  system elapsed 
-  0.929   0.097   1.016 
+  0.918   0.089   0.997 

@@ -593,12 +593,12 @@ void coxfit5_c (int  *nusedx, int  *nvar, int  *strata, int  *methodx,
     for (ip=0; ip<nused; ip++) {
 	p = sort[ip];
 
-        if (ip==strata[istrat]) {
+        if (ip== strata[istrat]) {
+	    /* first obs of a new stratum */
 	    denom=0;
 	    istrat++;
 	    }
         denom += score[p] * weights[p];
-
 	if (mark[p] >0) {
 	    /*
 	    ** Compute the size of the hazard jump at this point, with the
@@ -636,14 +636,22 @@ void coxfit5_c (int  *nusedx, int  *nvar, int  *strata, int  *methodx,
     /*
     ** Now compute cumulative hazard,
     **  and store in the "expect" vector
+    **
+    ** Walk forwards in time (which is backwards in the index of sort[])
+    **  If istrat were 30, 52, 63 (cumulative in the stratum), then we need
+    **  to reset the hazard to zero 3 times, at the start of each.  The
+    **  ip variable would start at 62, 51 & 29 each the start of a new stratum
     */
-    hazard=0;
     for (ip=nused-1; ip>=0; ) {
+	if (istrat>=0 && strata[istrat] > ip) {
+	    istrat--;
+	    hazard =0;
+	}
 	p = sort[ip];
 	if (status[p] >0) {
 	    ndead = mark[p];
 	    temp  =  expect[p];  
-	    hazard2 =weights[p];
+	    hazard2 = weights[p];
 
 	    for (j=0; j<ndead; j++) {
 		i = sort[ip-j];
@@ -651,17 +659,13 @@ void coxfit5_c (int  *nusedx, int  *nvar, int  *strata, int  *methodx,
 		}
 	    ip -= ndead;
 	    hazard += temp;
-	    }
+	}
 	else {
 	    expect[p] = hazard * score[p];
 	    ip--;
-	    }
-
-	if (strata[istrat]==ip) {
-	    hazard=0;
-	    istrat--;
-	    }
 	}
+
+    }
     
     /*
     ** FREE up the extra memory

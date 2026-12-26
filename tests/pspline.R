@@ -54,3 +54,10 @@ rscore <- exp(fit4$linear)
 exp4 <- (rscore *dt$riskmat) %*% dt$hazard
 r4 <- cgd$status - exp4
 aeq(r4, fit4$resid)
+
+# Issue 261: in a penalized model with strata, predict would lose track of
+#  the strata and create large values for the 'expected'
+fit5 <- coxph(Surv(time, status) ~ ph.ecog + pspline(age) + strata(sex), lung)
+all.equal(c(1, sum(fit5$resid)), c(1,0))  # small compared to 1
+
+

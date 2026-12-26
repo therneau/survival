@@ -162,22 +162,32 @@ ph.ecog=3   1      1    118      NA      NA
 > flush(stderr()); flush(stdout())
 > 
 > ### Name: aggregate.survfit
-> ### Title: Average survival curves
-> ### Aliases: aggregate.survfit
+> ### Title: Average Survival Curves
+> ### Aliases: aggregate.survfit aggregate.survfitcoxms
 > ### Keywords: survival
 > 
 > ### ** Examples
 > 
 > cfit <- coxph(Surv(futime, death) ~ sex + age*hgb, data=mgus2)
-> # marginal effect of sex, after adjusting for the others
-> dummy <- rbind(mgus2, mgus2)
-> dummy$sex <- rep(c("F", "M"), each=nrow(mgus2)) # population data set
-> dummy <- na.omit(dummy)   # don't count missing hgb in our "population
+> # marginal effect of sex, after adjusting for age and hemoglobin
+> #  get curves for a population of 1371 males + 1371 females, exactly
+> #  balanced on age and hgb (don't include missing hgb in our 'population')
+> temp  <- na.omit(subset(mgus2, select=c(sex, age, hgb))) 
+> dummy <- rbind(temp, temp)  # two copies
+> dummy$sex <- rep(c("F", "M"), each=nrow(temp))
 > csurv <- survfit(cfit, newdata=dummy)
-> dim(csurv)  # 2 * 1384 survival curves
+> dim(csurv)  # 2 * 1371 survival curves
 data 
-2676 
-> csurv2 <- aggregate(csurv, dummy$sex)
+2742 
+> csurv2 <- aggregate(csurv, ~sex)
+> ## Not run: 
+> ##D  plot(csurv2, col=1:2, lwd=2, xscale=12, xmax= 15*12,
+> ##D     xlab="Years from MGUS diagnosis", ylab="Survival")
+> ##D  km <- survfit(Surv(futime, death) ~ sex, mgus2)
+> ##D  lines(km, lty=2, col=1:2)
+> ##D  legend("topright", c("marginal f", "marginal m", "KM, female", "KM, male"), 
+> ##D         col=1:2, lty=c(1,1,2,2), bty='n')
+> ## End(Not run)
 > 
 > 
 > 
@@ -3892,7 +3902,7 @@ $terms
 > cleanEx()
 > options(digits = 7L)
 > base::cat("Time elapsed: ", proc.time() - base::get("ptime", pos = 'CheckExEnv'),"\n")
-Time elapsed:  2.953 0.268 3.222 0 0 
+Time elapsed:  2.919 0.248 3.167 0 0 
 > grDevices::dev.off()
 null device 
           1 

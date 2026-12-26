@@ -6,8 +6,7 @@
 # (An apply.survfit() function makes a bit more sense perhaps, but apply is 
 #   not a method, so we can't use that name)
 
-aggregate.survfit <- function(x, formula, fun, data,
-                              weights, by, ...) {
+aggregate.survfit <- function(x, formula, data, weights, by, ...) {
     Call <- match.call()
     # we labeled this as a survfit method rather than survfitcox, so that
     #  users get this message if that apply the method to an ordinary KM,
