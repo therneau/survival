@@ -113,7 +113,7 @@ predict.survreg <-
 #	    names(pred) <- names(object$residuals)
 	    }
 	else  pred <- drop(x %*% coef)  + offset
-	if (se.fit) se <- sqrt(diag(x %*% vv %*% t(x)))
+	if (se.fit) se <- sqrt(rowSums((x %*% vv) * x))
 
 	if (type=='response') {
 	    pred <- itrans(pred)
