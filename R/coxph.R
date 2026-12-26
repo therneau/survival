@@ -366,7 +366,6 @@ coxph <- function(formula, data, weights, subset, na.action,
         else stop("one of cluster or id is needed") 
     }
     
-    contrast.arg <- NULL  #due to shared code with model.matrix.coxph
     attr(Terms, "intercept") <- 1  # always have a baseline hazard
 
     if (multi) {
@@ -493,26 +492,7 @@ coxph <- function(formula, data, weights, subset, na.action,
         }
     }
 
-    if (length(dropterms)) {
-        Terms2 <- Terms[-dropterms]
-        X <- model.matrix(Terms2, mf, constrasts.arg=contrast.arg)
-        # we want to number the terms wrt the original model matrix
-        temp <- attr(X, "assign")
-        shift <- sort(dropterms)
-        for (i in seq(along.with=shift))
-            temp <- temp + 1*(shift[i] <= temp)
-        attr(X, "assign") <- temp 
-    }
-    else X <- model.matrix(Terms, mf, contrasts.arg=contrast.arg)
-
-    # drop the intercept after the fact, and also drop strata if necessary
-    Xatt <- attributes(X) 
-    if (hasinteractions) adrop <- c(0, untangle.specials(Terms, "strata")$terms)
-    else adrop <- 0
-    xdrop <- Xatt$assign %in% adrop  #columns to drop (always the intercept)
-    X <- X[, !xdrop, drop=FALSE]
-    attr(X, "assign") <- Xatt$assign[!xdrop]
-    attr(X, "contrasts") <- Xatt$contrasts
+    X <- coxph_design(Terms, mf, dropterms, hasinteractions)
 
     offset <- model.offset(mf)
     if (is.null(offset) || all(offset==0)) {

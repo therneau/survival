@@ -42,29 +42,36 @@ model.matrix.coxph <- function(object, data=NULL,
     } else istrat <- NULL
 
 
+    X <- coxph_design(Terms, mf, dropterms, hasinteractions, contrast.arg)
+    if (length(istrat)>0) attr(X, "strata") <- strata.keep
+    X
+}
+
+# Keep coefficient columns and term indices aligned when rebuilding a fit.
+coxph_design <- function(Terms, mf, dropterms, hasinteractions, contrast.arg=NULL) {
     if (length(dropterms)) {
         Terms2 <- Terms[-dropterms]
-        X <- model.matrix(Terms2, mf, constrasts.arg=contrast.arg)
+        X <- model.matrix(Terms2, mf, contrasts.arg=contrast.arg)
         # we want to number the terms wrt the original model matrix
         temp <- attr(X, "assign")
         shift <- sort(dropterms)
         for (i in seq(along.with=shift))
             temp <- temp + 1*(shift[i] <= temp)
-        attr(X, "assign") <- temp 
+        attr(X, "assign") <- temp
     }
     else X <- model.matrix(Terms, mf, contrasts.arg=contrast.arg)
 
     # drop the intercept after the fact, and also drop strata if necessary
-    Xatt <- attributes(X) 
+    Xatt <- attributes(X)
     if (hasinteractions) adrop <- c(0, untangle.specials(Terms, "strata")$terms)
     else adrop <- 0
     xdrop <- Xatt$assign %in% adrop  #columns to drop (always the intercept)
     X <- X[, !xdrop, drop=FALSE]
     attr(X, "assign") <- Xatt$assign[!xdrop]
     attr(X, "contrasts") <- Xatt$contrasts
-    if (length(istrat)>0) attr(X, "strata") <- strata.keep
     X
 }
+
 model.frame.coxph <- function(formula, ...) {
     Call <- match.call()
     newargs <- Call[match(c("data", "na.action", "subset", "weights",
