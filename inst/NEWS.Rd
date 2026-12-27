@@ -2,6 +2,9 @@
 \title{NEWS file for the survival package}
 \section{Changes in version 3.8.15}{
   \itemize{
+    \item Preserve case weights and offsets when refitting intermediate
+    models in the sequential analysis of deviance for a Cox model.
+    Handle stratified fits with a stored model matrix.
     \item Correct Student-t response and deviance residuals from
     \code{survreg()} for exact and interval-censored observations
     (github issue 360).
