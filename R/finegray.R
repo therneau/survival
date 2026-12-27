@@ -65,7 +65,7 @@ finegray <- function(formula, data, weights, subset, na.action= na.pass,
             delta <- c(sorty[-1,1], 0) - sorty[,2]
             if (any(delta[-last] !=0)) 
                 stop("a subject has gaps in time")
-            if (any(Y[first,1] > min(Y[,2]))) delay <- TRUE
+            if (any(sorty[first,1] > min(Y[,2]))) delay <- TRUE
             temp1 <- temp2 <- rep(FALSE, nrow(mf))
             temp1[index[first]] <- TRUE
             temp2[index[last]]  <- TRUE
