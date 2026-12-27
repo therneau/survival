@@ -399,12 +399,14 @@ concordancefit <- function(y, x, strata, weights, ymin=NULL, ymax=NULL,
             cfun(y[keep,,drop=FALSE], X[keep,,drop=FALSE], weights[keep], timewt)
         })
 
-        # note that both keepstrata and ncol(X) >1 won't both be true, so
-        #  count will be a vector or matrix, never an array
-        temp <- unlist(lapply(tfit, function(x) x$count))
-        if (!keepstrata & nvar ==1)  # collapse over strata
-            fit <- list(count= colSums(matrix(temp, ncol=6, byrow=TRUE)))
-        else fit <- list(count = matrix(temp, ncol=6, byrow=TRUE))
+        counts <- lapply(tfit, function(x) x$count)
+        if (nvar > 1) {
+            # Each stratum has one row per predictor. Sum matching rows.
+            fit <- list(count = Reduce("+", counts))
+        } else {
+            temp <- do.call(rbind, counts)
+            fit <- list(count = if (keepstrata) temp else colSums(temp))
+        }
 
         if (std.err || influence >0) {
             # the influence array is per observation, strata splits those rows
