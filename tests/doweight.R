@@ -238,3 +238,12 @@ W <- c(3,1,1,1,1,1)   #Weights, after removal of the missing value
 aeq(fit2$var, sum(db1*db1*W))
 aeq(fit1$var, sum(db1*db1*W*W))
 
+# Check the robust score against score residuals at the starting value.
+igroup <- rep(1:3, length.out=nrow(testw1))
+fit <- coxph(Surv(time, status) ~ x + offset(log(wt)), testw1,
+             weights=wt, cluster=igroup)
+for (model in list(fit, update(fit, init=.2))) {
+    fit0 <- update(model, control=coxph.control(iter.max=0))
+    score <- residuals(fit0, type="score", weighted=TRUE, collapse=igroup)
+    stopifnot(isTRUE(aeq(model$rscore, sum(score)^2 / sum(score^2))))
+}
