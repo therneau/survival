@@ -64,7 +64,7 @@ However, despite its advantages, the uptake of noweb by the R community
 in general has been nearly nil. 
 It is increasingly clear that no future maintainer will continue the 
 work, e.g.,
-on the github page I have yet to recieve a suggested update that actually
+on the github page I have only rarely recieved a suggested update that actually
 fixed the .Rnw source file instead of the .R file derived from it.  This means
 that I can't merge a suggested change automatically, but have to replicate it
 myself.
@@ -104,7 +104,7 @@ In this notation we have
     covariates
 \end{itemize}
 
-For multistate models the extends to $Y_{ij}(t)$, which is 1 if subject $i$ is
+For multistate models this extends to $Y_{ij}(t)$, which is 1 if subject $i$ is
 at risk and in state $j$ at time $t$, and $N_{ijk}(t)$ which is the number of
 $j$ to $k$ transitions that have occured, for subject $i$, up to time $t$.
 The number at risk and number of events at time $t$ can be written as

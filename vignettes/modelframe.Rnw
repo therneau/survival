@@ -38,17 +38,16 @@ Some more modern flavors of R may have this arise more often, I do not know.
 
 Why have I chosen this route?  
 First, let me point out that I didn't actually ``do'' anything.
-For the first half of the survival package's life lm() and glm() did exactly
-the same thing. And I will admit that inertia (and a bit of stubborness) is 
+For the first 20 years of the survival package's life lm() and glm() did exactly
+the same thing. I will admit that inertia (and a bit of stubborness) is 
 certainly one of the reasons for standing pat.
-
 However, by far the largest motivation for not changing is confidentiality. 
-I work in a major medical center (Mayo Clinic) on medical research, 
+I work in a major medical center (Mayo Clinic) in medical research, 
 using real patient data.
 We take the issue of data confidentiality very seriously, and are quite
 careful with respect to where the data is stored and who has access to it. 
 (One certain way to be fired at Mayo, and by that I mean ``walked to the exit
-by security on that same day'', is to inappropriately access or share patient
+by security'', is to inappropriately access or share patient
 data.)
 Yet each saved copy of an lm() (or random forest or whatever) model in R
 carries a silent, complete, and unencrypted copy of the data used to fit it;
