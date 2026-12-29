@@ -60,4 +60,20 @@ aeq(r4, fit4$resid)
 fit5 <- coxph(Surv(time, status) ~ ph.ecog + pspline(age) + strata(sex), lung)
 all.equal(c(1, sum(fit5$resid)), c(1,0))  # small compared to 1
 
+# Case weights with tied deaths: agfit5.c had used the weight twice in the
+#  Efron correction.  (0, t] data must agree with right censored data.
+ldata <- data.frame(lung[c("status", "age", "sex")], tstart=0,
+                    month= ceiling(lung$time/30),
+                    wt= rep(1:3, length.out=nrow(lung)))
+fit6a <- coxph(Surv(month, status) ~ sex + pspline(age), ldata, weights=wt)
+fit6b <- coxph(Surv(tstart, month, status) ~ sex + pspline(age), ldata,
+               weights=wt)
+aeq(coef(fit6a), coef(fit6b))
+aeq(fit6a$loglik, fit6b$loglik)
+aeq(vcov(fit6a), vcov(fit6b))
 
+# With (almost) no penalty, a constant weight does not change the coefficient
+fit7a <- coxph(Surv(tstart, month, status) ~ sex + age, ldata)
+fit7b <- coxph(Surv(tstart, month, status) ~ sex + ridge(age, theta=1e-8),
+               ldata, weights= rep(2, nrow(ldata)))
+aeq(coef(fit7a), coef(fit7b), tolerance=1e-6)

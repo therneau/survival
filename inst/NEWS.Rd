@@ -21,6 +21,9 @@
     the global contrasts options were changed between the coxph fit and
     creation of a curve, this causes the proper contrast to be
     remembered. (Pointed out in git pull 377).  Add a test case.
+    \item Penalized coxph models with (start, stop] data, case weights, and
+    tied deaths used the weights twice in the Efron approximation, giving
+    incorrect coefficients (agfit5.c). Add a test case.
 }}
 \section{Changes in version 3.8.14}{
   \itemize{
