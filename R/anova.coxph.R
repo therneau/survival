@@ -55,13 +55,16 @@ anova.coxph <- function (object, ...,  test = 'Chisq') {
         stop("Can't do anova tables with robust variances")
     
     has.strata <- !is.null(attr(terms(object), "specials")$strata)
-    if (is.null(object[['y']]) || (has.strata && is.null(object$strata))) {
+    if (has.strata) stemp <- untangle.specials(terms(object), "strata")
+    off <- object$offset
+    if (is.null(object[['y']]) || (has.strata && is.null(object$strata)) ||
+        (is.null(object[['x']]) && length(attr(terms(object), "offset")))) {
         # We need the model frame
         mf <- stats::model.frame(object)
         Y <- model.response(mf)
         X <- model.matrix(object, mf)
+        off <- stats::model.offset(mf)
         if (has.strata) {
-            stemp <- untangle.specials(terms(object), "strata")
             if (length(stemp$vars)==1) strata.keep <- mf[[stemp$vars]]
             else strata.keep <- strata(mf[,stemp$vars], shortlabel=TRUE)
             strats <- as.numeric(strata.keep)
@@ -85,20 +88,21 @@ anova.coxph <- function (object, ...,  test = 'Chisq') {
     df[1] <- 0
     loglik[1] <- object$loglik[1]
     
-    # Now refit intermediate models
+    # Refit the intermediate models with the original weights and offset
     for (i in seq.int(1, length.out =nmodel-1)){
-        if (length(object$offset)) {
+        if (length(off)) {
             if (has.strata) 
                 tfit <- coxph(Y ~ X[,assign <= alevels[i]] + strata(strats) +
-                              offset(object$offset), ties=mtie)
+                              offset(off), weights=object$weights, ties=mtie)
             else tfit <- coxph(Y ~ X[, assign<= alevels[i]] +
-                               offset(object$offset), ties=mtie)
+                               offset(off), weights=object$weights, ties=mtie)
         }
         else {
             if (has.strata) 
                 tfit <- coxph(Y ~ X[,assign <= alevels[i]] + strata(strats),
-                              ties=mtie)
-            else tfit <- coxph(Y ~ X[,assign <= alevels[i]], ties=mtie)
+                              weights=object$weights, ties=mtie)
+            else tfit <- coxph(Y ~ X[,assign <= alevels[i]],
+                               weights=object$weights, ties=mtie)
         }
         df[i+1] <- sum(!is.na(tfit$coefficients))
         loglik[i+1] <- tfit$loglik[2]
