@@ -2,7 +2,8 @@
 \alias{survcheck}
 \title{Checks of a survival data set}
 \description{
-Perform a set of consistency checks on survival data
+Check the consistency of each subject's records in a survival data set,
+particularly for multi-state data.
 }
 \usage{
 survcheck(formula, data, subset, na.action, id, istate, istate0="(s0)", 
@@ -10,7 +11,12 @@ timefix=TRUE,...)
 }
 \arguments{
   \item{formula}{a model formula with a \code{Surv} object as the
-    response}
+    response, e.g., \code{Surv(time, status) ~ 1}.  Terms on the right
+    hand side are included in the model frame and can affect which
+    rows \code{na.action} removes.  The checks group observations by
+    \code{id}, even with \code{~ cohort} or \code{~ strata(cohort)}.
+    To check cohorts separately, call \code{survcheck} for each one,
+    using \code{subset = cohort == 1} for the first cohort.}
   \item{data}{data frame in which to find the \code{id},
     \code{istate} and formula variables}
   \item{subset}{expression indicating which subset of the rows of data
