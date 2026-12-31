@@ -88,6 +88,22 @@ fit2 <- survfit(Surv(temp, status, type='left') ~1, test1)
 
 all.equal(round(fit1$surv[1:2],5), round(1-fit2$surv[3:2],5))
 
+# With only exact and right censored times, interval2 should give the KM fit.
+tdata <- data.frame(time=1:5, time2=c(1, 2, NA, 4, NA))
+fit1 <- survfit(Surv(time, time2, type='interval2') ~1, tdata)
+fit2 <- survfit(Surv(time, !is.na(time2)) ~1, tdata)
+stopifnot(aeq(fit1$n.risk, fit2$n.risk), aeq(fit1$surv, fit2$surv))
+
+# In the second group the first observation is left censored, not an event.
+tdata <- rbind(tdata, tdata)
+tdata$group <- rep(1:2, each=5)
+tdata$start <- tdata$time
+tdata$start[6] <- NA
+fit1 <- survfit(Surv(start, time2, type='interval2') ~group, tdata, weights=time)
+fit2 <- survfit(Surv(time, !is.na(time2)) ~group, tdata, weights=time)
+stopifnot(aeq(fit1$n.risk, fit2$n.risk), aeq(fit1$surv, fit2$surv),
+          fit1$n.event[1] == 1, fit1$n.event[6] == 0)
+
 rm(tdata, tfit, fit1, temp, fit2)
 #
 # Create a data set similar to the one provided by Al Zinsmeister

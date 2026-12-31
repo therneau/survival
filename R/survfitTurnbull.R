@@ -103,12 +103,22 @@ survfitTurnbull <- function(x, y, weights,
         #  algebra puts all their mass at an arbitray point between the
         #  smallest of such times and -infinity.  
 	#
-	mintime <- min(jtimes)
+	mintime <- if (length(jtimes)) min(jtimes) else Inf
 	who <- (status==2 & y[,1] < mintime)
 	if (any(who)) {
 	    status[who] <- 1
 	    jtimes <- c(y[who,1], jtimes)
 	    }
+
+        # No observations to split: fit the original cases without fake times.
+        if (all(status < 2)) {
+            tfit <- survfitKM(factor(rep(1, n)), Surv(y[,1], status), wt,
+                              se.fit=se.fit, conf.int=conf.int,
+                              conf.type=conf.type, ...)
+            # The early left censored observations were not exact events.
+            tfit$n.event[tfit$time < mintime] <- 0
+            return(tfit)
+        }
 
 	# The KM is computed on a fake data set with njump points
 	#  standing in for the left and interval censored observations
@@ -127,25 +137,16 @@ survfitTurnbull <- function(x, y, weights,
         #   <= the time recorded, and for an interval one that (a, b] contains
         #   the true event time.  This is motivated by data that would come
         #   from repeated visits, and agrees with Turnbull's paper.
-        # If all status <=1, this is the unusual case of left censoring before
-        #  some minimal time, in which case I can skip this step.  There are
-        #  no interval censored or left censored be "split".
-        if (any(status>1)) {
-            temp <- matrix(jtimes, nrow=sum(status>1), ncol=njump, byrow=TRUE)
-            indx <- (1:n)[status>1] #the subjects of interest
-            temp1 <- (temp <= y[indx,1]) # logical matrix for the left censored
-            if (any(status>2)) #interval censored
-                temp2 <- (temp >  y[indx,1] & temp <= y[indx,2])
-            else temp2 <- FALSE & temp1
-            temp3 <- rep(status[indx]==2, njump)
-            wtmat <- matrix(as.numeric((temp3&temp1) | (!temp3 & temp2)),
+        temp <- matrix(jtimes, nrow=sum(status>1), ncol=njump, byrow=TRUE)
+        indx <- (1:n)[status>1] #the subjects of interest
+        temp1 <- (temp <= y[indx,1]) # logical matrix for the left censored
+        if (any(status>2)) #interval censored
+            temp2 <- (temp >  y[indx,1] & temp <= y[indx,2])
+        else temp2 <- FALSE & temp1
+        temp3 <- rep(status[indx]==2, njump)
+        wtmat <- matrix(as.numeric((temp3&temp1) | (!temp3 & temp2)),
                         ncol=njump)
 	lwt <- wt[indx]  # the input vector of case weights, for these
-        }
-        else {
-            wtmat <- matrix(rep(1, length(jtimes)), nrow=1)
-            lwt <- 1
-        }
 
 	eps <- 1
 
