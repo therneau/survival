@@ -24,7 +24,8 @@
     \item{\code{creatinine}}{serum creatinine}
     \item{\code{mgus}}{1 if the subject had been diagnosed with
       monoclonal gammapothy (MGUS)}
-    \item{\code{futime}}{days from enrollment until death.  Note that
+    \item{\code{futime}}{days from enrollment until death or last
+      follow up.   Note that
       there are 3 subjects whose sample was obtained on their death date.}
     \item{\code{death}}{0=alive at last contact date, 1=dead}
     \item{\code{chapter}}{for those who died, a grouping of their

@@ -428,7 +428,6 @@ coxph <- function(formula, data, weights, subset, na.action,
                                 Terms, transitions, states)
         else covlist2 <- parsecovar2(covlist, statedata, dformula= dformula,
                                 Terms, transitions, states)
- 
         tmap <- covlist2$tmap
         
         # check if there are shared hazards of the A:B + A:C form, the

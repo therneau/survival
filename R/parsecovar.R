@@ -383,7 +383,8 @@ parsecovar2 <- function(covar1, statedata, dformula, Terms, transitions,
     # then tmap2[1,2] = tmap[1,6], and phbaseline[6] =2
     temp <- tmap2[1,] 
     tmap2[1,] <- match(abs(temp), unique(abs(temp))) # unique strata 1,2,...
-    phbaseline <- ifelse(temp<0, tmap2[1,], 0)    # for parsecovar3   
+    index <- match(abs(temp), temp)  # where each neg element of temp points
+    phbaseline <- ifelse(temp<0, index, 0)    # for parsecovar3   
                       
     # Renumber other nonzero elements of tmap2 as 1,2,3,...
     tmap2[-1,] <- match(tmap2[-1,], unique(c(0, unique(tmap2[-1,])))) -1L
