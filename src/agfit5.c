@@ -472,7 +472,7 @@ void agfit5b(int  *maxiter, int  *nusedx, int  *nvarx,
 			}
 		    if (event[p]==1) {
 			deaths += event[p];
-			efron_wt += risk* weights[p];
+			efron_wt += risk;
 			meanwt += weights[p];
 			if (fgrp >= 0) {
 			    u[fgrp] += weights[p];
